@@ -85,7 +85,7 @@ jobs:
           docker compose -f compose.demo.yaml up --detach --no-build
           curl --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:4322/ready
           curl --fail --silent --show-error --output /dev/null -H 'Origin: http://localhost:4322' -H 'Content-Type: application/json' --data '{"email":"maya@juniper.example","password":"juniper-sample-only"}' http://localhost:4322/api/users/login
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: .nvmrc
           cache: npm
