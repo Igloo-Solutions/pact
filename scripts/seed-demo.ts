@@ -1,5 +1,5 @@
 // Fills an empty local database with a made-up project, so a new install has something to look at.
-// The team, the shop and every document here are fictional. Run it with compose.demo.yaml or `npm run seed:demo`.
+// The team, their calendar app and every document here are fictional. Run it with compose.demo.yaml or `npm run seed:demo`.
 import { randomUUID } from "node:crypto";
 import { createKey } from "../src/modules/credentials/store";
 import { apiKeyHash } from "../src/lib/credentials";
@@ -31,7 +31,7 @@ const read = (actor: Actor, operation: string, input: Row = {}) => operations[op
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
 // People and their agents -----------------------------------------------------------------------------------------
-await updateGlobal("site-settings", { siteName: "Juniper Store", shortName: "Juniper", subtitle: "Sample project", description: "A made-up online plant shop, used to show how PACT works." });
+await updateGlobal("site-settings", { siteName: "Juniper Calendar", shortName: "Juniper", subtitle: "Sample project", description: "A made-up team building a calendar app, used to show how PACT works." });
 const person = async (displayName: string, handle: string, role: "admin" | "editor") => {
     const user = await createUser({ email: `${handle}@juniper.example`, password, role, displayName, handle });
     return { id: String(user.id), actor: sessionPrincipalFromRole(user) as Actor };
@@ -44,9 +44,9 @@ const agent = async (sponsor: typeof maya, handle: string, name: string, descrip
     await createKey({ name, keyId, secretHash: apiKeyHash(randomUUID(), randomUUID()), boardIds: [], allBoards: true, agentId: saved.id, scopes, sectionScopes: ["overview", "documentation"], expiresAt: null, createdBy: Number(sponsor.id) });
     return { id: String(saved.id), actor: { ...sponsor.actor, keyId, agentId: saved.id, scopes, sectionScopes: ["overview", "documentation"] } as Actor };
 };
-const builder = await agent(maya, "builder", "Builder", "Writes and ships code for the shop."), researcher = await agent(maya, "researcher", "Researcher", "Reads sources and raises decisions when something no longer matches."), tester = await agent(jonas, "tester", "Tester", "Checks finished work against its checklist.");
-await call(maya.actor, "teams.save", { handle: "shop", name: "Shop", description: "Builds and runs the store.", members: [maya.id, jonas.id, builder.id, tester.id] });
-await call(maya.actor, "teams.save", { handle: "customer-care", name: "Customer care", description: "Looks after orders, refunds and questions.", members: [priya.id, researcher.id] });
+const builder = await agent(maya, "builder", "Builder", "Writes and ships code for the app."), researcher = await agent(maya, "researcher", "Researcher", "Reads sources and raises decisions when something no longer matches."), tester = await agent(jonas, "tester", "Tester", "Checks finished work against its checklist.");
+await call(maya.actor, "teams.save", { handle: "product", name: "Product", description: "Builds and runs the app.", members: [maya.id, jonas.id, builder.id, tester.id] });
+await call(maya.actor, "teams.save", { handle: "support", name: "Support", description: "Answers questions and keeps the guides up to date.", members: [priya.id, researcher.id] });
 
 // What the team has agreed ----------------------------------------------------------------------------------------
 async function document(title: string, category: string, body: string) {
@@ -58,75 +58,68 @@ async function document(title: string, category: string, body: string) {
     });
     return made.document as Row;
 }
-const refunds = await document("Refunds and returns", "Policy", `# Refunds and returns
+const schedule = await document("Release schedule", "Engineering", `# Release schedule
 
-What we promise when a plant is not right, and how quickly we put it right.
+When a new version reaches customers, and what has to be true first.
 
-## Refund window
+## Release day
 
-Refunds are allowed within 14 days of delivery.
+New versions go out on Friday.
 
-## What we ask for
+## Before a release
 
-- The order number.
-- One photo of the plant and its pot.
+- The checklist on every task is complete.
+- Tester has gone through sign-up on a phone and a laptop.
 
-We do not ask people to post a living plant back to us.
+## If something goes wrong
 
-## Who can approve one
+Roll back first, then find out why. Nobody needs permission to roll back.`);
+await document("Sign-up rules", "Product", `# Sign-up rules
 
-Customer care approves refunds up to €150. Anything above that goes to Maya.`);
-await document("Checkout rules", "Product", `# Checkout rules
+How somebody goes from the home page to their first event.
 
-How buying a plant works, from basket to confirmation.
+## Try it first
 
-## Guest checkout
+Anyone can add events without an account. We offer one when they want to keep them, never before.
 
-Anyone can buy without an account. We offer one after the order is placed, never before.
+## Time zones
 
-## Delivery dates
+Show the time zone beside every time. If two people are in different zones, show both.
 
-Show the earliest date we can really meet. If frost is forecast on the route, hold the order and say why.
-
-## Payment
+## Ways to sign in
 
 | Method | Where | Status |
 | --- | --- | --- |
-| Card | Everywhere | Live |
-| iDEAL | Netherlands | Live |
-| Pay later | Nowhere | Not offered |`);
+| Email link | Everywhere | Live |
+| Passkey | Everywhere | Live |
+| Password | Nowhere | Not offered |`);
 await document("Accessibility standard", "Design", `# Accessibility standard
 
 Every page meets WCAG 2.2 AA before it ships.
 
 ## Always check
 
-1. The whole order can be placed with a keyboard.
+1. The whole calendar can be used with a keyboard.
 2. Errors say what to change, next to the field.
 3. Text stays readable at 200% zoom.`);
-await document("Release process", "Engineering", `# Release process
+await document("Support hours", "Support", `# Support hours
 
-How a change reaches customers.
+We answer every message within one working day, Monday to Friday.
 
-## Before a release
+## Outside those hours
 
-- The checklist on every task is complete.
-- Tester has run the order flow on a phone and a laptop.
+An automatic reply says when somebody will read the message. If the app is down, Builder tells Maya straight away.`);
+await document("Writing voice", "Design", `# Writing voice
 
-## If something goes wrong
-
-Roll back first, then find out why. Nobody needs permission to roll back.`);
-await document("Plant care voice", "Design", `# Plant care voice
-
-We write like a good neighbor who happens to know plants: short, warm and exact. "Water when the top 2 cm of soil is dry" beats "water regularly".`);
+We write like a helpful colleague: short, warm and exact. "Your 3 pm call moved to 4 pm" beats "An event was updated".`);
 const map = {
-    schemaVersion: 1, verifiedOn: day(0), maintainer: "Jonas Weber", summary: "One web app, one database and a worker that sends email.",
-    environments: [{ id: "production", name: "Production", purpose: "Where customers order" }, { id: "staging", name: "Staging", purpose: "Where Tester checks finished work" }],
-    components: [{ id: "web", name: "Storefront", kind: "web app", purpose: "Shows plants and takes orders" }, { id: "database", name: "Orders database", kind: "database", purpose: "Keeps orders, stock and customers" }, { id: "worker", name: "Order worker", kind: "worker", purpose: "Sends email and holds orders when it freezes" }, { id: "payments", name: "Payments", kind: "external service", purpose: "Takes card and iDEAL payments" }],
-    placements: ["production", "staging"].flatMap(environment => [["web", "web service"], ["worker", "worker service"], ["database", "PostgreSQL"], ["payments", "Hosted by the provider"]].map(([component, resource]) => ({ component, environment, provider: "Our own server", resource, ...(component === "web" ? { hostnames: [`${environment === "production" ? "shop" : "staging"}.juniper.example`] } : {}) }))),
-    connections: [{ from: "web", to: "database", purpose: "Reads stock and saves orders" }, { from: "web", to: "payments", purpose: "Starts a payment" }, { from: "worker", to: "database", purpose: "Finds orders to send or hold" }],
+    schemaVersion: 1, verifiedOn: day(0), maintainer: "Jonas Weber", summary: "One web app, one database and a worker that sends reminders.",
+    environments: [{ id: "production", name: "Production", purpose: "What customers use" }, { id: "staging", name: "Staging", purpose: "Where Tester checks finished work" }],
+    components: [{ id: "web", name: "Web app", kind: "web app", purpose: "Shows calendars and saves events" }, { id: "database", name: "Calendar database", kind: "database", purpose: "Keeps people, calendars and events" }, { id: "worker", name: "Reminder worker", kind: "worker", purpose: "Sends reminders and invitations" }, { id: "email", name: "Email service", kind: "external service", purpose: "Delivers email" }],
+    placements: ["production", "staging"].flatMap(environment => [["web", "web service"], ["worker", "worker service"], ["database", "PostgreSQL"], ["email", "Hosted by the provider"]].map(([component, resource]) => ({ component, environment, provider: "Our own server", resource, ...(component === "web" ? { hostnames: [`${environment === "production" ? "app" : "staging"}.juniper.example`] } : {}) }))),
+    connections: [{ from: "web", to: "database", purpose: "Reads and saves events" }, { from: "worker", to: "database", purpose: "Finds reminders that are due" }, { from: "worker", to: "email", purpose: "Sends reminders and invitations" }],
 };
-const architecture = await document("How the shop is built", "Engineering", `# How the shop is built
+const architecture = await document("How the app is built", "Engineering", `# How the app is built
 
 What runs where, and how the parts connect.
 
@@ -135,15 +128,15 @@ ${JSON.stringify(map, null, 2)}
 \`\`\``);
 const { settingsVersion } = await read(maya.actor, "context.architecture");
 await call(maya.actor, "instance.set_architecture", { recordId: architecture.id, expectedVersion: settingsVersion });
-const survey = await call(researcher.actor, "context.capture", {
-    title: "Returns survey, autumn", duplicate: "new-source", provenance: { originPath: "research/returns-survey.md", type: "research", conversionMethod: "Original markdown" },
-    body: `# Returns survey, autumn
+const review = await call(researcher.actor, "context.capture", {
+    title: "Release review, autumn", duplicate: "new-source", provenance: { originPath: "research/release-review.md", type: "research", conversionMethod: "Original markdown" },
+    body: `# Release review, autumn
 
-We asked 212 customers who returned a plant.
+We looked back at our last 20 Friday releases.
 
-- 61% noticed the problem in the third week, after repotting.
-- 48 people were refused because their 14 days had passed.
-- Most said they would order again if the window were a month.`,
+- 12 of them needed a fix.
+- 8 of those fixes waited until Monday, because nobody was working.
+- Everyone we asked would rather release early in the week.`,
 });
 await call(priya.actor, "context.capture", {
     title: "Weekly review notes", duplicate: "new-source", provenance: { originPath: "meetings/weekly-review.md", type: "meeting", conversionMethod: "Original markdown" },
@@ -151,23 +144,23 @@ await call(priya.actor, "context.capture", {
 
 Present: Maya, Jonas, Priya.
 
-- Gift orders ship without a price on the packing slip from now on.
-- Frost holds confused two customers; the message needs a date.`,
+- Invitations name the person who sent them from now on.
+- Two customers joined a call an hour late; events need a time zone.`,
 });
 
 // Work, goals and one open decision -------------------------------------------------------------------------------
 const boards: Record<string, Row> = {};
-for (const [key, name] of [["SHOP", "Storefront"], ["CARE", "Support"]]) boards[key] = await call(maya.actor, "boards.create", { key, name, timezone: "Europe/Amsterdam" });
+for (const [key, name] of [["APP", "App"], ["HELP", "Support"]]) boards[key] = await call(maya.actor, "boards.create", { key, name, timezone: "Europe/Amsterdam" });
 const milestone = async (input: Row) => { const saved = await call(maya.actor, "milestones.save", { ownerId: maya.id, approvers: [jonas.id, priya.id], belongs: "", excludes: "", ...input }); return (saved.milestone ?? saved) as Row; };
-const spring = await milestone({ title: "Ready for spring orders", outcome: "The shop can take four times its usual orders without anyone working late.", targetDate: day(34), checks: [{ text: "A guest can order on a phone in under two minutes" }, { text: "Refund rules match what customers are told" }, { text: "The order flow passes the accessibility standard" }] });
-const gifts = await milestone({ title: "Plants as gifts", outcome: "People can send a plant to someone else, with a note and no price in the box.", targetDate: day(76), checks: [{ text: "A gift note prints on the packing slip" }, { text: "The buyer picks the delivery day" }] });
+const launch = await milestone({ title: "Ready for launch", outcome: "Anyone can sign up and plan their first week without asking for help.", targetDate: day(34), checks: [{ text: "A new person can add an event in under two minutes" }, { text: "The release schedule matches what customers are told" }, { text: "Sign-up passes the accessibility standard" }] });
+const sharing = await milestone({ title: "Shared calendars", outcome: "A team can plan its week together in one calendar.", targetDate: day(76), checks: [{ text: "People can invite somebody by email" }, { text: "Everyone sees a change within five seconds" }] });
 
 const decision = await call(researcher.actor, "context.update", {
-    recordId: refunds.id, expectedRevision: refunds.revision ?? 1, owner: priya.id, approvers: [maya.id, jonas.id],
-    changes: [{ startLine: 7, removed: ["Refunds are allowed within 14 days of delivery."], added: ["Refunds are allowed within 30 days of delivery."] }],
-    rationale: `61% of people who returned a plant noticed the problem in week three, and 48 were refused for being late. A 30-day window covers both. See "${survey.title}".`,
-    nextAction: "Maya and Jonas agree or object to the 30-day window.",
-    provenance: { originPath: "research/returns-survey.md", type: "research", conversionMethod: "Written from the survey" },
+    recordId: schedule.id, expectedRevision: schedule.revision ?? 1, owner: priya.id, approvers: [maya.id, jonas.id],
+    changes: [{ startLine: 7, removed: ["New versions go out on Friday."], added: ["New versions go out on Tuesday."] }],
+    rationale: `12 of the last 20 Friday releases needed a fix, and 8 of those fixes waited until Monday. Releasing on Tuesday leaves three working days to put things right. See "${review.title}".`,
+    nextAction: "Maya and Jonas agree or object to releasing on Tuesday.",
+    provenance: { originPath: "research/release-review.md", type: "research", conversionMethod: "Written from the review" },
 });
 const proposal = decision.proposal ?? decision;
 
@@ -179,38 +172,38 @@ async function task(name: string, s: Seed) {
         patch: { title: s.title, statusId: s.status, type: s.type ?? "feature", priorityId: s.priority ?? "normal", assigneeId: s.to ?? null, dueDate: s.due === undefined ? null : day(s.due), milestoneId: s.goal?.id ?? null, description: s.text ?? "", checklist: (s.list ?? []).map(([text, done]) => ({ text, done })) },
     });
 }
-await task("guest", { board: "SHOP", by: maya.actor, title: "Let guests check out without an account", status: "in-progress", priority: "high", to: builder.id, due: 5, goal: spring, text: "Follow the Checkout rules. Offer an account after the order, never before.", list: [["Basket works signed out", true], ["Confirmation email reaches guests", true], ["Offer an account on the thank-you page", false]] });
-await task("refund", { board: "SHOP", by: priya.actor, title: "Show the refund window at checkout", status: "waiting-on-decision", priority: "high", to: builder.id, due: 9, goal: spring, text: "Use the wording from Refunds and returns, once the window is settled.", more: { decisions: [{ decision: proposal.id, blocking: true }] } });
-await task("keyboard", { board: "SHOP", by: tester.actor, title: "Delivery date picker cannot be used with a keyboard", status: "in-review", type: "bug", priority: "urgent", to: jonas.id, due: 1, goal: spring, text: "Arrow keys scroll the page instead of moving between days." });
-await task("frost", { board: "SHOP", by: priya.actor, title: "Say when a frost hold ends", status: "todo", to: maya.id, due: 12, goal: spring, text: "Two customers thought their order was canceled. Show the next date we expect to ship." });
-await task("photos", { board: "SHOP", by: jonas.actor, title: "Serve smaller plant photos on phones", status: "in-progress", to: maya.id, due: 3, goal: spring });
-await task("ideal", { board: "SHOP", by: maya.actor, title: "Add iDEAL for Dutch customers", status: "done", to: builder.id, goal: spring });
-await task("basket", { board: "SHOP", by: jonas.actor, title: "Keep the basket after signing in", status: "done", type: "bug", to: builder.id, goal: spring });
-await task("audit", { board: "SHOP", by: jonas.actor, title: "Run the order flow with a screen reader", status: "done", type: "request", to: tester.id, goal: spring });
-await task("note", { board: "SHOP", by: priya.actor, title: "Print a gift note on the packing slip", status: "backlog", due: 48, goal: gifts });
-await task("price", { board: "SHOP", by: priya.actor, title: "Leave the price off gift orders", status: "backlog", due: 52, goal: gifts });
-await task("replies", { board: "CARE", by: priya.actor, title: "Rewrite the refund replies", status: "waiting-on-decision", type: "to-do", to: priya.id, due: 11, goal: spring, text: "They still quote the old window.", more: { decisions: [{ decision: proposal.id, blocking: true }] } });
-await task("late", { board: "CARE", by: researcher.actor, title: "Contact the 48 people we refused", status: "todo", type: "request", priority: "high", to: priya.id, due: 14 });
-await task("care", { board: "CARE", by: priya.actor, title: "Write care cards for five new plants", status: "in-progress", type: "to-do", to: researcher.id, due: 7 });
+await task("guest", { board: "APP", by: maya.actor, title: "Let people try the app before signing up", status: "in-progress", priority: "high", to: builder.id, due: 5, goal: launch, text: "Follow the Sign-up rules. Offer an account when somebody wants to keep their events, never before.", list: [["Events work signed out", true], ["Events survive a page reload", true], ["Offer an account when saving", false]] });
+await task("release", { board: "APP", by: priya.actor, title: "Change the automatic release day", status: "waiting-on-decision", priority: "high", to: builder.id, due: 9, goal: launch, text: "Use the day in Release schedule, once it is settled.", more: { decisions: [{ decision: proposal.id, blocking: true }] } });
+await task("keyboard", { board: "APP", by: tester.actor, title: "Date picker cannot be used with a keyboard", status: "in-review", type: "bug", priority: "urgent", to: jonas.id, due: 1, goal: launch, text: "Arrow keys scroll the page instead of moving between days." });
+await task("zones", { board: "APP", by: priya.actor, title: "Show the time zone on every event", status: "todo", to: maya.id, due: 12, goal: launch, text: "Two customers joined a call an hour late. Show the zone beside the time." });
+await task("week", { board: "APP", by: jonas.actor, title: "Load the week view faster on phones", status: "in-progress", to: maya.id, due: 3, goal: launch });
+await task("passkey", { board: "APP", by: maya.actor, title: "Add sign in with a passkey", status: "done", to: builder.id, goal: launch });
+await task("draft", { board: "APP", by: jonas.actor, title: "Keep a draft event after signing in", status: "done", type: "bug", to: builder.id, goal: launch });
+await task("audit", { board: "APP", by: jonas.actor, title: "Go through sign-up with a screen reader", status: "done", type: "request", to: tester.id, goal: launch });
+await task("invite", { board: "APP", by: priya.actor, title: "Invite somebody to a calendar by email", status: "backlog", due: 48, goal: sharing });
+await task("live", { board: "APP", by: priya.actor, title: "Show changes to everyone straight away", status: "backlog", due: 52, goal: sharing });
+await task("notice", { board: "HELP", by: priya.actor, title: "Update the release day in the help center", status: "waiting-on-decision", type: "to-do", to: priya.id, due: 11, goal: launch, text: "It still says Friday.", more: { decisions: [{ decision: proposal.id, blocking: true }] } });
+await task("late", { board: "HELP", by: researcher.actor, title: "Reply to the people who waited for a fix", status: "todo", type: "request", priority: "high", to: priya.id, due: 14 });
+await task("guides", { board: "HELP", by: priya.actor, title: "Write five getting-started guides", status: "in-progress", type: "to-do", to: researcher.id, due: 7 });
 
 const comment = (by: Actor, name: string, body: string) => call(by, "tasks.comment", { boardId: tasks[name].board_id, taskId: tasks[name].id, body });
-await comment(builder.actor, "guest", "The basket and the email both work signed out. The account offer is next. @maya, should it sit above or below the delivery date?");
-await comment(maya.actor, "guest", "Below. The date is what people look for first.");
-await comment(tester.actor, "keyboard", "Fixed in the latest build. I placed an order with only the keyboard, on a phone size and a laptop size. @jonas, ready for you to check.");
-await comment(builder.actor, "refund", "I have the layout ready. I will add the wording when the refund decision is settled.");
+await comment(builder.actor, "guest", "Events work signed out and survive a reload. The account offer is next. @maya, should it sit above or below the week?");
+await comment(maya.actor, "guest", "Below. The week is what people look for first.");
+await comment(tester.actor, "keyboard", "Fixed in the latest build. I added an event with only the keyboard, on a phone size and a laptop size. @jonas, ready for you to check.");
+await comment(builder.actor, "release", "The change is ready to go. I will set the day when the decision is settled.");
 
-const current = (await read(maya.actor, "milestones.get", { milestoneId: spring.id })) as Row, goal = current.milestone ?? current;
-await call(maya.actor, "milestones.activate", { milestoneId: goal.id, expectedVersion: goal.version, reason: "Spring orders start in five weeks." });
+const current = (await read(maya.actor, "milestones.get", { milestoneId: launch.id })) as Row, goal = current.milestone ?? current;
+await call(maya.actor, "milestones.activate", { milestoneId: goal.id, expectedVersion: goal.version, reason: "Launch is five weeks away." });
 for (const voter of [jonas, priya]) {
-    const open = ((await read(voter.actor, "milestones.get", { milestoneId: spring.id })) as Row).requests.find((r: Row) => r.state === "open");
+    const open = ((await read(voter.actor, "milestones.get", { milestoneId: launch.id })) as Row).requests.find((r: Row) => r.state === "open");
     if (open) await call(voter.actor, "milestones.vote", { requestId: open.id, vote: "approve" });
 }
 // Jonas has agreed. Maya has not, so signing in as Maya shows a decision waiting for her.
-await call(jonas.actor, "context.vote", { proposalId: proposal.id, revision: proposal.revision, policyRevision: proposal.policy_revision ?? proposal.policyRevision, baseRevision: proposal.base_revision ?? proposal.baseRevision, decision: "approve", reason: "A month is easy to explain, and we already refund most of these anyway." });
+await call(jonas.actor, "context.vote", { proposalId: proposal.id, revision: proposal.revision, policyRevision: proposal.policy_revision ?? proposal.policyRevision, baseRevision: proposal.base_revision ?? proposal.baseRevision, decision: "approve", reason: "Tuesday gives us time to fix things while everyone is here." });
 
 if (process.env.POC_STORAGE_DRIVER === "local") {
-    const poc = await call(priya.actor, "pocs.create", { boardId: boards.SHOP.id, title: "Gift checkout", description: "One extra step: who it is for, a note and a delivery day." });
-    const page = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Send as a gift</title><style>body{margin:0;font:17px/1.5 system-ui;background:#f1f5ee;color:#1f3527}main{max-width:460px;margin:7vh auto;background:#fff;padding:32px;border-radius:18px}h1{margin:0 0 6px;font-size:30px}label{display:block;margin-top:18px;font-weight:600}input,textarea{box-sizing:border-box;width:100%;margin-top:6px;padding:11px;font:inherit;border:1px solid #a9bba9;border-radius:9px}button{margin-top:24px;width:100%;padding:14px;font:inherit;font-weight:700;border:0;border-radius:9px;background:#2f6b45;color:#fff}</style><main><h1>Send it as a gift</h1><p>We leave the price out of the box.</p><label>Who is it for?<input value="Noor"></label><label>Your note<textarea rows="3">Happy new home! Water me on Sundays.</textarea></label><label>Delivery day<input type="date" value="${day(8)}"></label><button>Continue to payment</button></main></html>`;
+    const poc = await call(priya.actor, "pocs.create", { boardId: boards.APP.id, title: "Calendar invitation", description: "One short form: who to invite, a note and what they can change." });
+    const page = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Invite somebody</title><style>body{margin:0;font:17px/1.5 system-ui;background:#e9f1f9;color:#17293c}main{max-width:460px;margin:7vh auto;background:#fff;padding:32px;border-radius:18px}h1{margin:0 0 6px;font-size:30px}label{display:block;margin-top:18px;font-weight:600}input,textarea,select{box-sizing:border-box;width:100%;margin-top:6px;padding:11px;font:inherit;border:1px solid #9db2c7;border-radius:9px;background:#fff}button{margin-top:24px;width:100%;padding:14px;font:inherit;font-weight:700;border:0;border-radius:9px;background:#245f9c;color:#fff}</style><main><h1>Share your calendar</h1><p>They can join without an account.</p><label>Who would you like to invite?<input value="Noor"></label><label>Your note<textarea rows="3">Here is our plan for the week.</textarea></label><label>They can<select><option>See events</option><option>Add and change events</option></select></label><button>Send invitation</button></main></html>`;
     await checkin(priya.actor, poc.id, await pack([{ path: "index.html", bytes: Buffer.from(page) }]), { baseRevision: 0, summary: "First version", idempotencyKey: randomUUID() });
 }
 console.log("Sample project ready. Sign in as maya@juniper.example, jonas@juniper.example or priya@juniper.example.");

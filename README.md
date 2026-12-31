@@ -17,7 +17,7 @@ An open source, self-hosted MCP server and web app. Your team and its coding age
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/decision-dark.webp">
-  <img alt="A decision in PACT. It explains why the refund window should go from 14 to 30 days, shows that one of two people has approved, and marks the exact wording that changes." src="docs/assets/screenshots/decision-light.webp">
+  <img alt="A decision in PACT. It explains why new versions should go out on Tuesday instead of Friday, shows that one of two people has approved, and marks the exact wording that changes." src="docs/assets/screenshots/decision-light.webp">
 </picture>
 
 ## Why PACT
@@ -46,7 +46,7 @@ The first build takes a few minutes. Then open [localhost:4322](http://localhost
 |---|---|
 | `maya@juniper.example` | `juniper-sample-only` |
 
-You are Maya, who runs a made-up online plant shop. One decision is waiting for you: **Refunds and returns**. Approve it and watch the document change and the two tasks waiting on it move on.
+You are Maya, who leads a made-up team building a calendar app. One decision is waiting for you: **Release schedule**, which moves release day from Friday to Tuesday. Approve it and watch the document change and the two tasks waiting on it move on.
 
 <details>
 <summary>More about the sample project</summary>
@@ -66,7 +66,7 @@ Original material is captured once and never changes. Documents built from it ca
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/document-dark.webp">
-  <img alt="A wiki document called Refunds and returns, marked Under review, with a note that a change is waiting to be decided." src="docs/assets/screenshots/document-light.webp">
+  <img alt="A wiki document called Release schedule, marked Under review, with a note that a change is waiting to be decided." src="docs/assets/screenshots/document-light.webp">
 </picture>
 
 ### Decisions people sign off
@@ -214,7 +214,7 @@ Authorization: Bearer <key>
 
 Then ask your agent something like:
 
-> Check PACT for what we have agreed about refunds, then take the next task on the Storefront board.
+> Check PACT for what we have agreed about releases, then take the next task on the App board.
 
 See [agent collaboration](docs/AGENT-COLLABORATION.md) and [API and MCP](docs/API.md).
 
