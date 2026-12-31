@@ -1,0 +1,47 @@
+/* Review decisions: the panel on a task's page and the queue above the board. Rows stack, so nothing scrolls sideways on a
+   phone, and the buttons grow to a full touch target there. */
+.review-panel { display: grid; gap: 10px; margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--border-default); border-radius: 10px; }
+.review-panel.is-open { border-left: 3px solid hsl(var(--primary)); background: hsl(var(--primary) / .05); }
+.pact-page .review-panel p, .pact-page .review-queue p { margin: 0; }
+.review-with { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; }
+.review-panel:focus { outline: none; }
+.review-panel:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+.review-last:empty { display: none; }
+.review-last, .review-note { font-size: 13px; color: var(--content-secondary); overflow-wrap: anywhere; }
+.review-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.review-form { display: grid; gap: 6px; max-width: 640px; }
+.review-form label { font-size: 13px; font-weight: 600; }
+.pact-page .review-form textarea, .pact-page .review-form select { width: 100%; min-width: 0; font: inherit; font-size: 14px; }
+.review-form .review-buttons { margin-top: 4px; }
+.review-error { color: var(--content-danger); font-size: 13px; overflow-wrap: anywhere; }
+
+.review-queue { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--border-default); border-left: 3px solid hsl(var(--primary)); border-radius: 10px; background: hsl(var(--primary) / .04); }
+.pact-page .review-queue h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
+.review-queue-notice { font-size: 13px; color: var(--content-secondary); }
+.review-queue-failed { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.review-queue-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; }
+.review-queue-jump { font-size: 12px; font-weight: 500; color: var(--content-brand); }
+.review-queue ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.review-queue li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 4px 0; border-top: 1px solid var(--border-subtle); }
+.review-item-head { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
+.review-item-toggle { display: grid; place-items: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--content-tertiary); cursor: pointer; }
+.review-item-toggle:hover { background: hsl(var(--primary) / .1); color: var(--content-brand); }
+.review-item-title { min-width: 0; padding-top: 2px; font-size: 14px; color: var(--content-primary); overflow-wrap: anywhere; text-decoration: none; }
+.review-item-title:hover { text-decoration: underline; }
+.pact-page .review-item-title .task-key { margin: 0 6px 0 0; padding: 0; font-weight: 600; color: var(--content-secondary); }
+/* An open form or the details take the row's full width under the title. */
+.review-queue .review-actions:has(.review-form), .review-queue .review-detail, .review-queue li > p { grid-column: 1 / -1; }
+.review-detail { max-height: 420px; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--surface-paper); font-size: 13px; overflow-wrap: anywhere; }
+.pact-page .review-detail h4 { margin: 0 0 4px; font-size: 12px; color: var(--content-tertiary); }
+.pact-page .review-detail h4:not(:first-child) { margin-top: 12px; }
+
+@media (max-width: 700px) {
+    .review-queue li { grid-template-columns: minmax(0, 1fr); }
+    .review-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pact-page .review-buttons button { min-height: 44px; white-space: normal; }
+    .review-item-toggle { width: 44px; height: 44px; margin: -10px 0 -10px -10px; }
+    .pact-page .review-item-title .task-key { display: block; }
+    /* Below 16px, iOS zooms the page when a field takes focus. */
+    .pact-page .review-form textarea, .pact-page .review-form select { font-size: 16px; }
+    .pact-page .review-form select { min-height: 44px; }
+}

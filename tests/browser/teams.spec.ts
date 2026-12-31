@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+import type { Board, Task } from "../../src/modules/tasks/service";
+
+const password = process.env.PACT_FIXTURE_PASSWORD;
+test.skip(!password, "Set the isolated synthetic fixture password");
+
+test("create a team on the Teams page, take its offer on the board and give it back", async ({ page, baseURL }) => {
+    const call = async (operation: string, input = {}) => {
+        const response = await page.request.post("/api/pact", { headers: { Origin: baseURL! }, data: { operation, input } });
+        expect(response.ok(), await response.text()).toBe(true);
+        return (await response.json()).data;
+    };
+    await page.request.post("/api/users/login", { data: { email: "admin@synthetic.invalid", password } });
+    const me = (await call("members.list")).find((m: { email: string }) => m.email === "admin@synthetic.invalid");
+    const handle = "design-" + crypto.randomUUID().slice(0, 8);
+    await page.goto("/settings");
+    await page.locator("main").getByRole("link", { name: /^Teams/ }).click();
+    await expect(page).toHaveURL(/\/admin\/teams$/);
+    const teams = page.getByRole("main", { name: "Teams" });
+    await teams.getByRole("button", { name: "Create team" }).click();
+    const dialog = page.getByRole("dialog", { name: "Create a team" });
+    await dialog.getByLabel("Team name").fill("Design");
+    await dialog.getByLabel("Team handle").fill(handle);
+    await dialog.getByLabel("Find people and agents").fill(me.handle);
+    // Enter in the search only searches; it must not save a half-picked team.
+    await dialog.getByLabel("Find people and agents").press("Enter");
+    await expect(dialog).toBeVisible();
+    // Exact, because "@admin-2" is also the start of another fixture member's random handle.
+    await dialog.getByRole("checkbox", { name: "@" + me.handle, exact: true }).check();
+    await expect(dialog.getByRole("button", { name: "Remove " })).toHaveCount(1);
+    await dialog.getByRole("button", { name: "Create team" }).click();
+    const card = teams.getByRole("article").filter({ hasText: "@" + handle });
+    await expect(card).toHaveCount(1);
+    // The card's menu edits, archives and restores the team.
+    await card.getByRole("button", { name: "Actions for Design" }).click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await page.getByRole("dialog", { name: "Edit Design" }).getByRole("button", { name: "Cancel" }).click();
+    await card.getByRole("button", { name: "Actions for Design" }).click();
+    await page.getByRole("menuitem", { name: "Archive" }).click();
+    await expect(card).toHaveCount(0);
+    await teams.getByRole("button", { name: /^Show \d+ archived team/ }).click();
+    await card.getByRole("button", { name: "Actions for Design" }).click();
+    await page.getByRole("menuitem", { name: "Restore" }).click();
+    await expect(card.getByText("@" + handle + " · Archived")).toHaveCount(0);
+    await expect(card.getByRole("button", { name: "Edit team" })).toBeVisible();
+    await page.goto("/admin/members");
+    await expect(page.getByRole("row").filter({ hasText: me.email }).locator(`a[title="@${handle}"]`)).toHaveText("Design");
+    const board: Board = await call("boards.create", { key: "T" + handle.slice(-8).toUpperCase(), name: handle, timezone: "UTC", idempotencyKey: crypto.randomUUID() });
+    await page.goto(`/boards/${board.id}/settings`);
+    const recurring = page.getByRole("region", { name: "Recurring tasks" });
+    await recurring.getByText("Add a recurring task", { exact: true }).click();
+    await recurring.getByLabel("Task title").fill("Design check");
+    await recurring.getByLabel("Start date").fill("2030-01-01");
+    await recurring.locator("label").filter({ hasText: "@" + handle }).getByRole("checkbox").check();
+    await recurring.getByRole("button", { name: "Create paused schedule" }).click();
+    await expect(recurring.getByText("Available to Design", { exact: true })).toBeVisible();
+    const task: Task = await call("tasks.create", { boardId: board.id, schemaVersion: board.schema_version, idempotencyKey: crypto.randomUUID(), patch: { title: "Review the navigation" } });
+    await page.goto(`/tasks?view=all&boardId=${board.id}`);
+    const row = page.getByRole("row").filter({ hasText: task.task_key });
+    await row.getByRole("combobox", { name: "Assignee for " + task.task_key }).click();
+    const picker = page.getByRole("dialog", { name: "Change assignee" });
+    await picker.locator("label").filter({ hasText: "@" + handle }).getByRole("checkbox").check();
+    await picker.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(row.getByText("Available · Design")).toBeVisible();
+    await row.getByRole("button", { name: "Take " + task.task_key }).click();
+    await expect(row.getByText("from Design")).toBeVisible();
+    expect((await call("tasks.get", { boardId: board.id, taskId: task.id })).data.assigneeId).toBe(me.id);
+    await row.getByRole("link", { name: "Open task " + task.task_key, exact: true }).click();
+    await page.getByRole("button", { name: "Give back to Design" }).click();
+    await expect(page.getByRole("button", { name: /Take this task/ })).toBeVisible();
+    await call("tasks.create", { boardId: board.id, schemaVersion: board.schema_version, idempotencyKey: crypto.randomUUID(), patch: { title: "Check the footer", assigneeId: me.id } });
+    await page.goto(`/tasks?view=all&boardId=${board.id}`);
+    await page.getByLabel("Select loaded tasks").check();
+    await page.getByRole("button", { name: "Assignee...", exact: true }).click();
+    await picker.locator("label").filter({ hasText: "@" + handle }).getByRole("checkbox").check();
+    await picker.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("row").filter({ hasText: "Available · Design" })).toHaveCount(2);
+    const review: Task = await call("tasks.create", { boardId: board.id, schemaVersion: board.schema_version, idempotencyKey: crypto.randomUUID(), patch: { title: "Check contrast", statusId: "in-review", availableTo: ["@" + handle] } });
+    await page.goto(`/tasks?view=available&boardId=${board.id}`);
+    const actions = page.getByRole("group", { name: "Review " + review.task_key });
+    await expect(actions.getByText("Available to Design")).toBeVisible();
+    await expect(actions.getByRole("button", { name: "Take " + review.task_key })).toBeVisible();
+    await actions.getByRole("button", { name: "Approve " + review.task_key }).click();
+    await expect(actions).toHaveCount(0);
+    expect((await call("tasks.get", { boardId: board.id, taskId: review.id })).data).toMatchObject({ statusId: "done", assigneeId: me.id, availableTo: [] });
+});

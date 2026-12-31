@@ -1,0 +1,19 @@
+services:
+  database:
+    container_name: pact-dev-db
+    image: postgres:17-alpine
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_USER: pact
+      POSTGRES_PASSWORD: pact-local-only
+      POSTGRES_DB: pact_dev
+    volumes:
+      - pact-development:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pact -d pact_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  pact-development:

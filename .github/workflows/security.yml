@@ -1,0 +1,112 @@
+name: Security and runtime image
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan complete Git history
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/gitleaks.tar.gz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          printf '%s  %s\n' '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb' "$RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pact
+          POSTGRES_PASSWORD: pact-ci-only
+          POSTGRES_DB: pact_image_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pact -d pact_image_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pact:pact-ci-only@127.0.0.1:5432/pact_image_test
+      PACT_TEST_DATABASE_URL: postgresql://pact:pact-ci-only@127.0.0.1:5432/pact_image_test
+      PACT_SESSION_SECRET: synthetic-ci-session-secret-not-for-deployment
+      API_KEY_PEPPER: synthetic-ci-key-pepper-not-for-deployment
+      WIKI_PUBLIC_ORIGIN: http://localhost:4322
+      PORT: "4322"
+      PACT_SYNTHETIC_FIXTURE: "true"
+      PACT_FIXTURE_PASSWORD: Synthetic-ci-fixture-only
+      PACT_RATE_LIMIT_PER_MINUTE: "5000"
+      POC_STORAGE_DRIVER: local
+      POC_LOCAL_STORAGE_DIR: /tmp/pact-image-poc-files
+      POC_ALLOW_LOCAL_PREVIEW: "true"
+      POC_PREVIEW_ORIGIN: http://127.0.0.1:4322
+      PACT_BROWSER_EXTERNAL_SERVER: "true"
+      PACT_JOBS_ENABLED: "false"
+      PACT_EXTERNAL_EFFECTS_ENABLED: "false"
+      PACT_GITHUB_SYNC_ENABLED: "false"
+      # Synthetic inbound email transport for the browser scenario; no mailbox exists in CI.
+      PACT_INBOUND_EMAIL_ENABLED: "true"
+      PACT_INBOUND_EMAIL_SECRET: synthetic-ci-inbound-email-secret-not-for-deployment
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build runtime image
+        id: runtime_build
+        run: docker build --tag pact-audit:ci .
+      - name: Verify runtime dependencies and migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm pact-audit:ci node -e 'if(process.getuid()===0)throw Error("Runtime must be unprivileged"); for(const name of ["next","pg","tsx"])require.resolve(name); for(const name of ["payload","@payloadcms/next","@payloadcms/db-postgres","@payloadcms/richtext-lexical"]){let found=false;try{require.resolve(name);found=true}catch(error){if(error.code!=="MODULE_NOT_FOUND")throw error}if(found)throw Error("Payload must not be installed: "+name)} for(const name of ["eslint","vitest","@playwright/test"]){let found=false;try{require.resolve(name);found=true}catch(error){if(error.code!=="MODULE_NOT_FOUND")throw error}if(found)throw Error("Unexpected development dependency: "+name)}'
+          docker run --rm pact-audit:ci node -e 'if(require("node:fs").existsSync(".next/cache"))throw Error("Build cache must not ship in runtime")'
+          docker run --rm --network host -e DATABASE_URL -e PACT_SESSION_SECRET -e API_KEY_PEPPER -e WIKI_PUBLIC_ORIGIN -e PACT_JOBS_ENABLED -e PACT_EXTERNAL_EFFECTS_ENABLED pact-audit:ci npm run migrate
+          docker run --rm --network host -e DATABASE_URL -e PACT_SESSION_SECRET -e API_KEY_PEPPER -e WIKI_PUBLIC_ORIGIN -e PACT_JOBS_ENABLED -e PACT_EXTERNAL_EFFECTS_ENABLED pact-audit:ci npm run migrate
+          docker image inspect pact-audit:ci --format 'Runtime image bytes: {{.Size}}'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify runtime HTTP, database readiness and browser workflows
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime_env=(-e PACT_INBOUND_EMAIL_ENABLED -e PACT_INBOUND_EMAIL_SECRET -e DATABASE_URL -e PACT_SESSION_SECRET -e API_KEY_PEPPER -e WIKI_PUBLIC_ORIGIN -e PACT_JOBS_ENABLED -e PACT_EXTERNAL_EFFECTS_ENABLED -e PORT -e PACT_SYNTHETIC_FIXTURE -e PACT_FIXTURE_PASSWORD -e PACT_RATE_LIMIT_PER_MINUTE -e POC_STORAGE_DRIVER -e POC_LOCAL_STORAGE_DIR -e POC_ALLOW_LOCAL_PREVIEW -e POC_PREVIEW_ORIGIN)
+          docker run --rm --network host "${runtime_env[@]}" pact-audit:ci npm run seed:synthetic
+          container=$(docker run --detach --network host "${runtime_env[@]}" pact-audit:ci)
+          trap 'docker logs "$container"; docker stop "$container" >/dev/null' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://localhost:4322/health
+          curl --fail http://localhost:4322/ready
+          npm run test:browser
+      - name: Scan runtime vulnerabilities
+        if: ${{ !cancelled() && steps.runtime_build.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/trivy.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.74.0/trivy_0.74.0_Linux-64bit.tar.gz
+          printf '%s  %s\n' '2ae6fe3ee734b7fdf11335663e18c75ea12dccc76062f09f164a3b0f8be4371a' "$RUNNER_TEMP/trivy.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP" trivy
+          "$RUNNER_TEMP/trivy" image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --timeout 10m pact-audit:ci
+      - name: Retain failed runtime browser evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runtime-browser-failures
+          path: .scratch/browser-results
+          retention-days: 7
+          if-no-files-found: ignore

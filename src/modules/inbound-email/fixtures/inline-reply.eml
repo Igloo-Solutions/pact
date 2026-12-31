@@ -1,0 +1,48 @@
+Return-Path: <rowan@customer.example>
+Delivered-To: support@intake.example
+X-Gm-Original-To: help@intake.example
+From: Rowan Ellis <rowan@customer.example>
+To: help@intake.example
+Subject: Re: Tablet shows an error after payment
+Date: Wed, 14 Oct 2026 09:10:00 +0000
+Message-ID: <CAF-inline-0002@mail.customer.example>
+In-Reply-To: <CAF-inline-0001@mail.customer.example>
+References: <CAF-inline-0001@mail.customer.example>
+MIME-Version: 1.0
+Content-Type: multipart/related; boundary="related-2"
+
+--related-2
+Content-Type: text/plain; charset=UTF-8
+
+It happened again, with a new code:
+
+[image: again.png]
+
+Rowan
+[image: logo.png]
+
+> The tablet shows this after I pay:
+> [image: image.png]
+
+--related-2
+Content-Type: image/png; name="again.png"
+Content-Disposition: inline; filename="again.png"
+Content-Transfer-Encoding: base64
+Content-ID: <ii_again>
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9a2FnYWluAAAAAElFTkSuQmCC
+--related-2
+Content-Type: image/png; name="logo.png"
+Content-Disposition: inline; filename="logo.png"
+Content-Transfer-Encoding: base64
+Content-ID: <ii_logo2>
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+--related-2
+Content-Type: image/png; name="image.png"
+Content-Disposition: inline; filename="image.png"
+Content-Transfer-Encoding: base64
+Content-ID: <ii_screen1_quoted>
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==
+--related-2--

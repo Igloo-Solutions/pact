@@ -1,0 +1,109 @@
+/* Reading: documents, sources and any markdown PACT shows. The text sits on paper, everything about it sits around it. */
+.context-body { overflow-wrap: break-word; }
+.app-shell .knowledge-document { margin: 6px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.app-shell .pact-page .knowledge-document > h1 { margin: 0 0 18px; font-size: clamp(25px, 2.6vw, 32px); line-height: 1.2; letter-spacing: -.025em; }
+.record-metadata { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; color: var(--content-tertiary); font-size: 13px; }
+.record-metadata [data-slot=badge] { border-color: transparent; border-radius: 6px; background: var(--brand-subtle); color: var(--content-brand); font-size: 12px; font-weight: 600; }
+.knowledge-document > .context-body { max-width: 900px; padding: clamp(18px, 3vw, 34px) clamp(18px, 3.4vw, 42px); border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-paper); }
+.version-notice { margin: 0 0 14px; max-width: 900px; padding: 10px 14px; border-radius: 9px; background: var(--brand-subtle); color: var(--content-primary); font-size: 14px; line-height: 1.5; }
+.version-notice.archived-notice { background: hsl(var(--foreground) / .08); }
+.version-notice a, .document-origins a { color: var(--content-brand); text-decoration: underline; text-underline-offset: 2px; }
+.document-scope { margin: 0 0 14px; color: var(--content-secondary); font-size: 13px; }
+.record-document-footer { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.record-document-footer a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 13px; border: 1px solid var(--border-default); border-radius: 8px; color: var(--content-primary); font-size: 13px; font-weight: 550; text-decoration: none; }
+.record-document-footer a:hover { background: hsl(var(--foreground) / .05); }
+.document-origins { max-width: 900px; margin: 30px 0 0; }
+.app-shell .document-origins h2 { margin: 0 0 4px; font-size: 16px; }
+.document-origins p { margin: 0 0 10px; color: var(--content-tertiary); font-size: 13px; }
+.document-origins ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.document-origins li { display: grid; gap: 2px; font-size: 14px; }
+.document-origins li span { color: var(--content-tertiary); font-size: 13px; overflow-wrap: anywhere; }
+.knowledge-document > .document-origins + .context-body { margin-top: 24px; }
+/* Everything you can do to a document, one line each until it is opened. */
+.doc-manage { max-width: 900px; margin: 30px 0 0; border: 1px solid var(--border-subtle); border-radius: 12px; }
+.doc-manage > details + details { border-top: 1px solid var(--border-subtle); }
+.review-case .doc-manage > details { margin: 0; }
+.doc-manage > details > summary { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-size: 14px; font-weight: 550; cursor: pointer; list-style: none; }
+.doc-manage > details > summary::-webkit-details-marker { display: none; }
+.doc-manage > details > summary::before { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--content-tertiary); border-width: 0 1.7px 1.7px 0; transform: rotate(-45deg); transition: transform .14s; }
+.doc-manage > details[open] > summary::before { transform: rotate(45deg); }
+.doc-manage > details > summary:hover { color: var(--content-brand); }
+.doc-manage > details > :not(summary) { margin: 0; padding: 4px 16px 18px; border: 0; background: none; font-size: 14px; }
+.doc-manage > details > ul { padding-left: 34px !important; }
+.version-history { max-width: 900px; margin: 30px 0 0; font-size: 14px; }
+.review-case details.version-history { margin: 30px 0 0; }
+.version-history > summary { font-size: 16px; font-weight: 620; letter-spacing: -.012em; cursor: pointer; }
+.version-history > p { margin: 4px 0 10px; color: var(--content-tertiary); font-size: 13px; }
+.version-list { display: grid; margin: 0; padding: 0; border: 1px solid var(--border-subtle); border-radius: 12px; list-style: none; }
+.version-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 11px 16px; }
+.version-list li + li { border-top: 1px solid var(--border-subtle); }
+.version-list li[aria-current=page] a { font-weight: 650; }
+.version-list a { color: var(--content-brand); text-decoration: none; }
+.version-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.version-list span { color: var(--content-tertiary); font-size: 13px; }
+.technical-reference { max-width: 900px; margin: 18px 0 0; color: var(--content-tertiary); font-size: 13px; }
+.technical-reference code { font-size: 12.5px; overflow-wrap: anywhere; }
+
+/* Markdown */
+.app-shell .wiki-prose { max-width: 78ch; color: var(--content-secondary); font-size: 15px; line-height: 1.68; overflow-wrap: break-word; }
+.app-shell .wiki-prose p { margin: 14px 0; }
+.app-shell .wiki-prose h1 { margin: 32px 0 10px; font-size: 22px; line-height: 1.3; }
+.app-shell .wiki-prose h2 { margin: 32px 0 8px; font-size: 19px; letter-spacing: -.015em; line-height: 1.3; }
+.app-shell .wiki-prose h3 { margin: 26px 0 6px; font-size: 16px; line-height: 1.4; }
+.app-shell .wiki-prose > :first-child { margin-top: 0; }
+.app-shell .wiki-prose > :last-child { margin-bottom: 0; }
+.app-shell .wiki-prose a { color: var(--content-brand); text-underline-offset: 3px; }
+.app-shell .wiki-prose :is(ul, ol) { margin: 12px 0; padding-left: 1.5em; }
+.app-shell .wiki-prose ul { list-style: disc; }
+.app-shell .wiki-prose ol { list-style: decimal; }
+.app-shell .wiki-prose li { margin: 5px 0; padding-left: .2em; }
+.app-shell .wiki-prose li::marker { color: var(--content-tertiary); }
+.app-shell .wiki-prose li > :is(ul, ol) { margin: 4px 0; }
+.app-shell .wiki-prose :is(strong, b) { color: var(--content-primary); font-weight: 650; }
+/* A wide table scrolls inside itself, and a word is never cut in half to fit. */
+.app-shell .wiki-prose table { display: block; width: fit-content; max-width: 100%; margin: 16px 0; overflow-x: auto; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.app-shell .wiki-prose :is(th, td) { padding: 9px 14px; border: 1px solid var(--border-default); text-align: left; vertical-align: top; overflow-wrap: normal; word-break: normal; }
+.app-shell .wiki-prose th { background: hsl(var(--foreground) / .05); color: var(--content-primary); font-weight: 600; }
+.app-shell .wiki-prose blockquote { margin: 16px 0; padding: 4px 18px; border: 0; border-left: 3px solid hsl(var(--sidebar-primary)); border-radius: 0; background: none; color: var(--content-primary); }
+.app-shell .wiki-prose pre { padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: 9px; background: hsl(var(--background)); color: var(--content-primary); font-size: 13px; line-height: 1.6; overflow-x: auto; }
+.app-shell .wiki-prose pre code { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
+
+/* Activity: one block per person until they pause, with the time beside each thing they did. */
+.activity-count { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; color: var(--content-tertiary); font-size: 13px; }
+.activity-count small { font-size: 13px; }
+.app-shell .pact-page .activity-day { margin: 26px 0 10px; font-size: 16px; font-weight: 650; }
+.activity-day-block:first-of-type .activity-day { margin-top: 16px; }
+.activity-feed { display: grid; max-width: 940px; margin: 0; padding: 0; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-base); list-style: none; }
+.activity-group { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 13px; padding: 14px 18px; }
+.activity-group + .activity-group { border-top: 1px solid var(--border-subtle); }
+.activity-page .board-tools .ui-select-trigger { max-width: 180px; }
+.activity-group > .activity-avatar { align-self: start; margin-top: 1px; }
+.activity-stack { display: grid; gap: 8px; min-width: 0; }
+.activity-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: 14px; }
+.activity-who time, .activity-via { color: var(--content-tertiary); font-size: 13px; }
+.activity-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: baseline; }
+.activity-stamp { order: 2; color: var(--content-tertiary); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.activity-body { min-width: 0; color: var(--content-secondary); font-size: 14px; line-height: 1.5; }
+.activity-body p { margin: 0; }
+.activity-body strong { color: var(--content-primary); font-weight: 550; }
+.activity-body a { color: var(--content-brand); text-decoration: none; }
+.activity-body a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.activity-handoff { color: var(--content-brand); }
+.activity-body blockquote { margin: 6px 0 2px; padding: 8px 12px; border: 0; border-radius: 8px; background: hsl(var(--foreground) / .05); color: var(--content-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Page tools on a phone: the search takes the first line, the rest wraps under it. */
+.board-toolbar-row .ui-select-trigger { max-width: 260px; }
+.board-toolbar-row .ui-select-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.poc-tools { margin: 0 0 18px; }
+@media (max-width: 650px) {
+    .pact-page .board-toolbar-row label.board-search { flex: 1 1 100%; }
+    .pact-page .board-toolbar-row label.board-search input { flex: 1; width: 100%; min-width: 0; }
+    /* One other button beside the search stays beside it. */
+    .pact-page .board-toolbar-row:not(:has(.ui-select-trigger, [aria-haspopup])) label.board-search { flex: 1 1 0; }
+    /* Tiles and rows look the same one column wide. */
+    .doc-groups .board-toolbar-row :is([aria-label=Tiles], [aria-label=List]) { display: none; }
+    .board-toolbar-row .board-toolbar-spacer { display: none; }
+    .board-toolbar-row .ui-select-trigger { max-width: 100%; }
+    .activity-group { grid-template-columns: minmax(0, 1fr); padding: 13px 15px; }
+    .activity-group > .activity-avatar { display: none; }
+}

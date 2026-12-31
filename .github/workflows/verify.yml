@@ -1,0 +1,74 @@
+name: Platform verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pact
+          POSTGRES_PASSWORD: pact-ci-only
+          POSTGRES_DB: pact_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pact -d pact_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pact:pact-ci-only@127.0.0.1:5432/pact_test
+      PACT_TEST_DATABASE_URL: postgresql://pact:pact-ci-only@127.0.0.1:5432/pact_test
+      PACT_SESSION_SECRET: synthetic-ci-session-secret-not-for-deployment
+      API_KEY_PEPPER: synthetic-ci-key-pepper-not-for-deployment
+      WIKI_PUBLIC_ORIGIN: http://localhost:4322
+      PACT_JOBS_ENABLED: "false"
+      PACT_EXTERNAL_EFFECTS_ENABLED: "false"
+      PACT_GITHUB_SYNC_ENABLED: "false"
+      # Synthetic inbound email transport for the browser scenario; no mailbox exists in CI.
+      PACT_INBOUND_EMAIL_ENABLED: "true"
+      PACT_INBOUND_EMAIL_SECRET: synthetic-ci-inbound-email-secret-not-for-deployment
+      PACT_SYNTHETIC_FIXTURE: "true"
+      PACT_FIXTURE_PASSWORD: Synthetic-ci-fixture-only
+      # The whole browser suite signs in as one member, so it counts as a single caller.
+      PACT_RATE_LIMIT_PER_MINUTE: "5000"
+      POC_STORAGE_DRIVER: local
+      POC_LOCAL_STORAGE_DIR: /tmp/pact-ci-poc-files
+      POC_ALLOW_LOCAL_PREVIEW: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check:planning
+      - run: npm run migrate
+      - run: npm run check
+      - name: Check date contracts outside UTC
+        run: npx vitest run src/modules/platform.integration.test.ts src/modules/tasks/query-sql.test.ts
+        env:
+          TZ: Pacific/Auckland
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - run: npm run seed:synthetic
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Retain failed synthetic browser evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-browser-failures
+          path: .scratch/browser-results
+          retention-days: 7
+          if-no-files-found: ignore
+      - run: npm run verify:platform

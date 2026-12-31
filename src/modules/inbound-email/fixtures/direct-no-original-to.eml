@@ -1,0 +1,17 @@
+Return-Path: <dana@customer.example>
+Delivered-To: support@intake.example
+Authentication-Results: mx.intake.example; dkim=pass header.i=@customer.example; spf=pass smtp.mailfrom=customer.example; dmarc=pass header.from=customer.example
+From: Dana Rivers <Dana@Customer.example>
+To: Support <support@intake.example>
+Subject: Order page shows the wrong total
+Date: Tue, 13 Oct 2026 09:15:00 -0500
+Message-ID: <CAF-direct-0001@mail.customer.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Hello,
+
+The order page adds shipping twice when I change the quantity.
+
+Thanks,
+Dana

@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PACT platform and instance plan</title><style>
+:root{color-scheme:light;--ink:#20332f;--muted:#52645e;--line:#d5dfd9;--paper:#fffefa;--accent:#17634e}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#edf1ec;color:var(--ink);font:16px/1.65 system-ui,sans-serif}header{padding:40px max(24px,calc((100vw - 1400px)/2));background:#183b32;color:white}header p{margin:6px 0}header strong{font-size:28px}header a{color:#d7efbd}header .tag{letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:#d7efbd}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1440px;margin:auto;gap:30px;padding:30px 24px}nav{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:13px}nav a{display:block;padding:7px 10px;border-left:2px solid var(--line);text-decoration:none;color:var(--muted)}nav a:hover,nav a:focus{border-color:var(--accent);color:var(--accent);background:white}main{min-width:0;padding:36px 44px;background:var(--paper);border:1px solid var(--line);border-radius:8px}h1{font-size:32px;line-height:1.2;margin-top:0}h2{font-size:25px;line-height:1.3;margin:48px 0 16px;padding-top:20px;border-top:1px solid var(--line)}a{color:var(--accent)}p{margin:16px 0}li{margin:10px 0}.table-wrap{overflow-x:auto;margin:24px 0}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:12px;min-width:130px}th{background:#e9f0e9}tr:nth-child(even){background:#f6f8f3}code{font-size:.86em;overflow-wrap:anywhere;background:#e9eee7;padding:2px 4px;border-radius:3px}pre{overflow:auto;padding:18px;background:#e9eee7;font-size:14px;line-height:1.5}pre code{padding:0;overflow-wrap:normal}.flow{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.flow span{padding:10px 14px;background:#2b5145;border-radius:4px;font-size:13px}button{font:inherit;padding:5px 12px;cursor:pointer}@media(max-width:850px){.layout{display:block;padding:16px}nav{position:static;max-height:none;columns:2;margin-bottom:24px}main{padding:24px 18px}h1{font-size:27px}}@media print{body{background:white}header,nav{display:none}.layout{display:block;padding:0}main{border:0;padding:0}.table-wrap{overflow:visible}tr{break-inside:avoid}a{color:inherit}h2{break-after:avoid}}
+</style></head><body><header><p class="tag">Platform direction v0.3 · September 11, 2026</p><p><strong>A maintained PACT platform</strong></p><p>Separate private deployments. Configure each project independently.</p><p><a href="PACT-Platform-Upgrade-Plan.md">Markdown source</a> · <a href="PACT-Plan.html">Product plan v0.5</a> · <a href="PACT-Tasks-FSD.html">Task specification</a> · <button onclick="window.print()">Print / save PDF</button></p></header><div class="layout"><nav aria-label="Plan sections"><a href="#platform-purpose">Platform purpose</a><a href="#instance-model">Instance model</a><a href="#the-product-people-will-use">The product people will use</a><a href="#shared-application-and-private-access">Shared application and private access</a><a href="#evidence-and-human-agreement">Evidence and human agreement</a><a href="#poc-editing-and-design-handoff">POC editing and design handoff</a><a href="#optional-knowledge-and-task-migration">Optional knowledge and task migration</a><a href="#release-operations-and-reuse">Release, operations and reuse</a><a href="#delivery-gates-and-current-limits">Delivery gates and current limits</a><a href="#revision-and-provenance">Revision and provenance</a></nav><main><h1>PACT platform and instance plan</h1>
+<p>Version 0.3, September 11, 2026. Project-independent platform direction. This plan complements <a href="PACT-Plan.html">product plan v0.5</a> and <a href="PACT-Tasks-FSD.md">task FSD v0.1</a>. Start from <a href="../../START-HERE.md">START-HERE</a> for the current documentation.</p>
+<h2 id="platform-purpose">Platform purpose</h2>
+<p>PACT is a private workspace for agreed project knowledge, decisions, task execution and versioned design POCs. People use the browser; agents use scoped MCP operations against the same state and authorization rules.</p>
+<p>Maintain one codebase that can be installed independently for different projects. A clean installation is the default. Migration is optional and depends on the sources an instance owner actually selects. No customer name, source database, external tracker, local workspace layout or live endpoint is a platform prerequisite.</p>
+<h2 id="instance-model">Instance model</h2>
+<p>Each project has its own deployment, PostgreSQL database, private file storage, domain, secrets, members, branding, board configuration and integration mappings. Shared multi-organization SaaS and automatic provisioning are outside the first release.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Platform code</th>
+<th>Instance configuration or database</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Schemas, permissions, browser UI, MCP and review rules</td>
+<td>Project identity, members, reviewers and actual knowledge</td>
+</tr>
+<tr>
+<td>Migrations, workers, storage adapters and bounded integrations</td>
+<td>Database, origin, secrets, storage bucket and provider mappings</td>
+</tr>
+<tr>
+<td>Task field types, saved-view behavior and version checks</td>
+<td>Board names, statuses, typed custom fields, timezone and views</td>
+</tr>
+<tr>
+<td>Release and recovery procedures</td>
+<td>Selected release, operating owners and private recovery records</td>
+</tr>
+</tbody></table></div>
+<p>See <a href="../INSTANCE-SETUP.md">instance setup</a> for clean installation, optional migration and independent reuse. Keep customer source material and operating credentials out of this repository.</p>
+<h2 id="the-product-people-will-use">The product people will use</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Everyday behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Current project</td>
+<td>Current knowledge, my tasks, pending reviews and unresolved questions</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>Editable table, shared views, typed fields, comments, history and task details</td>
+</tr>
+<tr>
+<td>Knowledge</td>
+<td>Approved record revisions with citations and visible conflict notices</td>
+</tr>
+<tr>
+<td>Sources</td>
+<td>Captured text, provenance, immutable revisions and derived-record links</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>Ordinary proposals and confirmed conflicts, each with an owner and next action</td>
+</tr>
+<tr>
+<td>POCs</td>
+<td>Whole-project checkout, local editing, complete check-in and version previews</td>
+</tr>
+<tr>
+<td>Changes</td>
+<td>Applied decisions and delivery history linked to exact revisions</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>Members, roles, boards, branding, agents and enabled integrations</td>
+</tr>
+</tbody></table></div>
+<p>One browser session serves the product and administration. A reader does not receive administrative authority. Everyday task work must be usable without an agent, a paid table entitlement or administrative UI assistance.</p>
+<p>Task fields, filtering, saved views, keyboard behavior, archive/restore, notifications and cadence follow the task FSD. Failed saves stay visibly failed. Simultaneous edits require version reconciliation instead of silently overwriting another writer.</p>
+<h2 id="shared-application-and-private-access">Shared application and private access</h2>
+<p>The platform uses Next.js, Payload and PostgreSQL. Browser and MCP operations share application services for principal validation, permissions, input validation, concurrency and transactions. <a href="../architecture/platform.md">Architecture</a> records the selected foundation and storage boundaries.</p>
+<p>Authenticate at the data layer as well as at page navigation. Protect collection APIs, globals, server reads and artifacts. Sessions identify humans; agent keys carry current sponsor authority, explicit scopes and board grants. Disabled users and revoked credentials lose access on the next request. Agents cannot use task rights to publish requirements or cast human votes.</p>
+<p>Keep health checks free of project data. Restrict static POC previews with sandboxing and short-lived, version-scoped access. Validate every file and transfer through private storage paths; do not give designers object-store credentials.</p>
+<h2 id="evidence-and-human-agreement">Evidence and human agreement</h2>
+<p>Capture full source text with origin, revision and extraction metadata. Evidence is not automatically approved context. A person or agent proposes a bounded diff against an exact approved base revision.</p>
+<p>An ordinary proposal needs one authorized human reviewer. A confirmed conflict needs every named required human approver, with at least two distinct people, to agree to the same resolution revision. An objection blocks application. A changed resolution, base revision or approver policy invalidates applicable approvals. Agents may propose and reconcile. A key explicitly delegated wiki:approve may record its named sponsor's approval or objection on their instruction through MCP, with current revision checks and sponsor/key/agent attribution. Only the sponsor can enable delegation; task rights and wiki:decide do not imply approval authority. Administrators have no publication bypass.</p>
+<p>Apply an accepted change and its receipt atomically and once. Retain earlier revisions, source citations, objections and valid approval evidence. Legacy publications keep their actual provenance; never invent agreement receipts for them.</p>
+<p>Routine task edits use task permissions. A task may begin with unreviewed evidence and does not require approved context at creation. Approved context pins identify exact revisions. A newer approved revision prompts explicit adoption rather than silently changing the task. If a related task action fails after context application, retain the pending task action and retry it without applying the decision again.</p>
+<h2 id="poc-editing-and-design-handoff">POC editing and design handoff</h2>
+<p>Create a POC entry, work locally and check in the complete project. For an existing POC, check out a full version, edit locally and upload a complete new version from that base. Concurrent check-ins must fail visibly when the base is stale. Previous versions remain available.</p>
+<p>Routine POC check-in needs no PR, exclusive lock or human approval. A save does not approve requirements or change the version selected in a task or reviewed record. Wiki checks are advisory. Automated designer reconciliation, Git synchronization and hosted development workspaces remain deferred.</p>
+<p>MCP carries metadata and transfer instructions. Authenticated HTTP transfers whole bundles. PostgreSQL holds metadata and manifests; private object storage holds file bytes. Static previews do not run server processes or build scripts. See <a href="../POC-WORKFLOW.md">POC workflow</a> and <a href="../R2-STORAGE.md">R2 setup</a> for supported configuration and limits.</p>
+<h2 id="optional-knowledge-and-task-migration">Optional knowledge and task migration</h2>
+<p>Skip migration for a new project. For an existing project, the operator selects authorized source systems, confirms their scope and keeps them authoritative until acceptance and cutover.</p>
+<ol>
+<li>Inventory source knowledge, revisions, relationships, publications, artifacts, users and task history. Verify source board selection through its authorized connection. A planning file or seed corpus is not an export of live data.</li>
+<li>Back up and restore into an isolated environment with schedules and outbound integration effects disabled. Keep source data outside this repository.</li>
+<li>Review mappings for IDs, slugs, fields, people, statuses, dates, references and legacy approval classification. Preserve stable references and unsupported history in an accepted readable archive.</li>
+<li>Dry-run imports and inspect all rejections and unsupported fields. Compare counts, source/file hashes, links, history and representative browser/MCP answers. Verify retries do not duplicate records.</li>
+<li>Rehearse credentials, freeze/final delta, ownership transfer and rollback. The existing CSV task importer is not a universal migration engine or automatic delta synchronizer.</li>
+<li>Obtain the instance owner&#39;s acceptance and explicit cutover authorization. Reconcile later PACT writes before any rollback to source ownership; never reopen two systems for competing writes silently.</li>
+</ol>
+<p>Source publication workflows may differ from PACT&#39;s reviewed-record contract. Validate compatibility instead of assuming that existing collections or accounts can be moved unchanged. Any external repository work follows that repository&#39;s instructions and deployment policy.</p>
+<h2 id="release-operations-and-reuse">Release, operations and reuse</h2>
+<p>Use scoped topic branches and reviewed PRs against the verified remote integration branch. Repository merge authorization does not imply a production deployment. Inspect CI and review integrations before claiming protection or external review enforcement.</p>
+<p>Release a reviewed immutable revision. Each instance pins a release, tests upgrades in isolation, then promotes deliberately. Preserve migration checksums; introduce ordered migrations for schema changes. Record app/schema versions and prove compatibility before rolling an older app back onto an upgraded database.</p>
+<p>Back up the database together with all referenced POC objects. Restore both into an isolated instance and verify hashes, IDs, revisions, approvals and access. Keep restored schedules and outbound effects disabled. Define operating owners, storage retention, alerting and recovery acceptance before shared use.</p>
+<p>A clean second deployment must prove there are no project-specific code edits or copied project records. A later release upgrade must show that the same maintained code can serve both independently. Local clean-database tests alone do not establish hosted reuse.</p>
+<h2 id="delivery-gates-and-current-limits">Delivery gates and current limits</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Required evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clean foundation</td>
+<td>Empty-database install, repeat migrations, configured identity and private page/API/artifact access</td>
+</tr>
+<tr>
+<td>Shared context</td>
+<td>Two people and a fresh agent retrieve the same approved record and revision</td>
+</tr>
+<tr>
+<td>Reviewed change</td>
+<td>Exact diff, human policy, objection/stale-revision handling and one application receipt</td>
+</tr>
+<tr>
+<td>Task delivery</td>
+<td>FSD T0 through T7 and AT-01 through AT-25, with explicit pending acceptance gaps</td>
+</tr>
+<tr>
+<td>POC handoff</td>
+<td>Full transfer, preview isolation, retained versions and stale-base rejection</td>
+</tr>
+<tr>
+<td>Hosted pilot</td>
+<td>Named owners, usable workflows, capacity, integration and full recovery acceptance</td>
+</tr>
+<tr>
+<td>Optional migration</td>
+<td>Reviewed source mapping, complete history, reconciled cutover and rollback evidence</td>
+</tr>
+<tr>
+<td>Independent reuse</td>
+<td>Separate hosted instance and later release upgrade from the same code</td>
+</tr>
+</tbody></table></div>
+<p>Local implementation and synthetic verification exist. Hosted deployment, real migration, team acceptance and hosted second-instance evidence remain pending as recorded in the execution documents. No named customer, live source endpoint or approved project corpus is assigned by this plan.</p>
+<p>Hosting, database, file storage, optional model use and maintenance have operating costs. The September 9 engineering estimates were historical planning ranges, not current commitments. Re-estimate bounded work against the current gap register and the selected instance&#39;s needs.</p>
+<h2 id="revision-and-provenance">Revision and provenance</h2>
+<p>Version 0.3 records the September 11 user direction to make the repository independent of any project. It replaces customer-specific rollout requirements with clean installation, configurable instances and optional migration. It retains the human-agreement, task and POC contracts.</p>
+<p><a href="SOURCE-MATERIAL.md">Planning provenance</a> describes where the planning documents came from. No fictional example or historical plan becomes an approved Record through this documentation change.</p>
+</main></div></body></html>

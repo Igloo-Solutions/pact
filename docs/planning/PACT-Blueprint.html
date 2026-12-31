@@ -1,0 +1,2485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PACT — Full Blueprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #14212b;
+      --ink-soft: #3a4a56;
+      --paper: #f7f4ef;
+      --paper-2: #efe9df;
+      --line: #d4cdc0;
+      --accent: #0f6e6a;
+      --accent-deep: #0a4f4c;
+      --level-1: #8a6a4a;
+      --level-2: #3d6b8c;
+      --level-3: #0f6e6a;
+      --level-4: #1f3d5c;
+      --good: #1b7a45;
+      --bad: #9b2c2c;
+      --warn: #8a6a4a;
+      --shadow: 0 18px 40px rgba(20, 33, 43, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 8% -8%, rgba(15, 110, 106, 0.11), transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, rgba(31, 61, 92, 0.09), transparent 50%),
+        linear-gradient(180deg, #fbf9f5 0%, var(--paper) 45%, #f3efe7 100%);
+      font-family: "Sora", sans-serif;
+      line-height: 1.5;
+    }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 36px 18px 72px; }
+
+    .mast {
+      display: grid;
+      gap: 14px;
+      padding: 26px 28px 22px;
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 4px);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.72), rgba(255,255,255,0.35)),
+        linear-gradient(180deg, #fffaf3, #f3eee4);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .mast::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 7px;
+      background: linear-gradient(180deg, var(--accent), var(--level-4));
+    }
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+      font-weight: 600;
+    }
+    h1 {
+      font-family: "Fraunces", serif;
+      font-weight: 700;
+      font-size: clamp(1.85rem, 3.4vw, 2.65rem);
+      line-height: 1.12;
+      margin: 0;
+      max-width: 26ch;
+    }
+    .lede {
+      margin: 0;
+      max-width: 78ch;
+      color: var(--ink-soft);
+      font-size: 1.02rem;
+    }
+    .lede + .lede { margin-top: 10px; }
+
+    .history-layout {
+      display: grid;
+      grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+      margin-top: 24px;
+    }
+    .history-sidebar {
+      position: sticky;
+      top: 18px;
+      padding: 14px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .nav-label {
+      margin: 0 0 8px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .nav-group {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .nav-group .tab {
+      font-size: 0.82rem;
+      padding-left: 14px;
+    }
+    .tabs {
+      display: grid;
+      gap: 4px;
+    }
+    .tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    a.tab {
+      display: block;
+      text-decoration: none;
+    }
+    a.tab:hover {
+      background: var(--paper-2);
+      color: var(--ink);
+    }
+    .tab[aria-selected="true"] {
+      background: var(--accent);
+      color: #fffdf9;
+    }
+    .tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .history-content { min-width: 0; }
+    .history-content > .panel > :first-child { margin-top: 0; }
+
+    .panel[hidden] { display: none; }
+    section { margin-top: 36px; }
+    h2 {
+      font-family: "Fraunces", serif;
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+    h3 {
+      font-family: "Fraunces", serif;
+      font-size: 1.15rem;
+      margin: 22px 0 8px;
+    }
+    .section-intro {
+      max-width: 78ch;
+      margin: 0 0 16px;
+      color: var(--ink-soft);
+    }
+    p { max-width: 78ch; }
+    ul, ol { max-width: 86ch; padding-left: 1.2em; color: var(--ink-soft); }
+    li + li { margin-top: 6px; }
+    strong { color: var(--ink); font-weight: 600; }
+
+    /* ---------- timeline ---------- */
+    .timeline { margin: 8px 0 0; padding: 0 0 0 4px; }
+    .tl-item {
+      position: relative;
+      padding: 0 0 26px 26px;
+      border-left: 2px solid var(--line);
+    }
+    .tl-item:last-child { border-left-color: transparent; padding-bottom: 4px; }
+    .tl-dot {
+      position: absolute;
+      left: -9px;
+      top: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fffdf9;
+      border: 3px solid var(--level-2);
+    }
+    .tl-item.is-review .tl-dot { border-color: var(--warn); }
+    .tl-item.is-current .tl-dot { border-color: var(--accent); background: var(--accent); }
+    .tl-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .tl-ver {
+      font-family: "Fraunces", serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .tl-date {
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+    .tl-title { font-weight: 600; margin: 0 0 4px; }
+    .tl-body { font-size: 0.88rem; color: var(--ink-soft); margin: 0; max-width: 80ch; }
+    .tl-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* ---------- badges ---------- */
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fffdf9;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .badge.rm { border-color: rgba(155,44,44,0.35); background: rgba(155,44,44,0.07); color: #7c2222; }
+    .badge.chg { border-color: rgba(61,107,140,0.4); background: rgba(61,107,140,0.08); color: #2c5877; }
+    .badge.add { border-color: rgba(27,122,69,0.35); background: rgba(27,122,69,0.08); color: #146239; }
+    .badge.keep { border-color: rgba(138,106,74,0.35); background: rgba(138,106,74,0.08); color: #6d5238; }
+    .badge.superseded { border-color: rgba(20,33,43,0.25); background: rgba(20,33,43,0.06); }
+    .badge.current { border-color: var(--accent); background: rgba(15,110,106,0.1); color: var(--accent-deep); }
+
+    /* ---------- changelog ---------- */
+    .log-group { margin-top: 18px; }
+    .log-group > h3 { display: flex; align-items: center; gap: 10px; }
+    .log {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .log-row {
+      display: grid;
+      grid-template-columns: minmax(190px, 250px) 1fr;
+      gap: 14px;
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+    .log-what { font-weight: 600; font-size: 0.9rem; }
+    .log-what .sub {
+      display: block;
+      font-weight: 400;
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+      margin-top: 3px;
+    }
+    .log-why { font-size: 0.84rem; color: var(--ink-soft); margin: 0; }
+    .log-why em { color: var(--ink); font-style: normal; font-weight: 600; }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .cmp {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fffdf9;
+      box-shadow: var(--shadow);
+    }
+    .cmp.old { background: rgba(20,33,43,0.035); }
+    .cmp h4 {
+      margin: 0 0 8px;
+      font-family: "Fraunces", serif;
+      font-size: 1rem;
+    }
+    .cmp ul { margin: 0; padding-left: 1.1em; font-size: 0.84rem; }
+
+    .level-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .level-pill {
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 12px 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .level-pill::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+    }
+    .lp1::before { background: var(--level-1); }
+    .lp2::before { background: var(--level-2); }
+    .lp3::before { background: var(--level-3); }
+    .lp4::before { background: var(--level-4); }
+    .lp-num {
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .lp-name {
+      font-family: "Fraunces", serif;
+      font-size: 1.15rem;
+      margin: 2px 0 6px;
+    }
+    .lp-sub { font-size: 0.78rem; color: var(--ink-soft); margin: 0; line-height: 1.45; }
+
+    .floors {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .floors.four { grid-template-columns: repeat(4, 1fr); }
+    .floor-card {
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .floor-card .role { font-weight: 600; margin-bottom: 4px; }
+    .floor-card .score {
+      font-family: "Fraunces", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-deep);
+      margin: 0 0 6px;
+    }
+    .floor-card .note { font-size: 0.8rem; color: var(--ink-soft); margin: 4px 0 0; }
+
+    .callout {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(15,110,106,0.25);
+      background: rgba(15,110,106,0.07);
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+    .callout.warn {
+      border-color: rgba(138, 106, 74, 0.35);
+      background: rgba(138, 106, 74, 0.08);
+    }
+    .callout.bad {
+      border-color: rgba(155, 44, 44, 0.3);
+      background: rgba(155, 44, 44, 0.06);
+    }
+
+    .matrix-shell {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fffdf9;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .matrix {
+      display: grid;
+      grid-template-columns: minmax(150px, 190px) repeat(4, minmax(170px, 1fr));
+      min-width: 940px;
+    }
+    .m-head, .m-area, .m-cell {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+    .matrix > *:nth-child(5n) { border-right: 0; }
+    .matrix > *:nth-last-child(-n+5) { border-bottom: 0; }
+    .m-corner {
+      background: #ebe4d8;
+      padding: 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: end;
+    }
+    .m-head {
+      padding: 14px 12px;
+      text-align: center;
+      color: #fff;
+    }
+    .m-head.h1 { background: var(--level-1); }
+    .m-head.h2 { background: var(--level-2); }
+    .m-head.h3 { background: var(--level-3); }
+    .m-head.h4 { background: var(--level-4); }
+    .m-head .lvl {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+    .m-head .title {
+      font-family: "Fraunces", serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .m-area {
+      background: #f3eee4;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      justify-content: center;
+    }
+    .m-area .name { font-weight: 700; font-size: 0.92rem; }
+    .m-area .hint { font-size: 0.72rem; color: var(--ink-soft); line-height: 1.35; }
+    .m-cell {
+      padding: 12px 11px;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+      min-height: 88px;
+    }
+    .m-cell strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+    .m-cell.c1 { background: rgba(138, 106, 74, 0.04); }
+    .m-cell.c2 { background: rgba(61, 107, 140, 0.05); }
+    .m-cell.c3 { background: rgba(15, 110, 106, 0.06); }
+    .m-cell.c4 { background: rgba(31, 61, 92, 0.05); }
+
+    .stack {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .stack-card {
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .stack-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; right: 0;
+      height: 4px;
+      background: var(--accent);
+    }
+    .stack-card:nth-child(1)::before { background: var(--level-4); }
+    .stack-card:nth-child(2)::before { background: var(--level-2); }
+    .stack-card:nth-child(3)::before { background: var(--level-3); }
+    .stack-card:nth-child(4)::before { background: var(--level-1); }
+    .stack-card:nth-child(5)::before { background: var(--accent); }
+    .stack-kicker {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .stack-card h3 { margin: 6px 0 8px; font-size: 1.05rem; }
+    .stack-card p { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: #ebe4d8;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    tr:last-child td { border-bottom: 0; }
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82em;
+      background: rgba(15, 110, 106, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .flow-box {
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .flow-box h3 { margin: 0 0 6px; }
+    .flow-box p { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--accent-deep);
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    /* ---------- archived ---------- */
+    .archive-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px dashed rgba(20,33,43,0.3);
+      background: rgba(20,33,43,0.05);
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+    .archived { opacity: 0.92; }
+    .archived h2 { color: #2f3f4a; }
+
+    .version-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 980px) {
+      .level-strip, .floors, .floors.four, .stack, .compare { grid-template-columns: 1fr 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); justify-content: center; }
+      .log-row { grid-template-columns: 1fr; gap: 6px; }
+      .history-layout { grid-template-columns: 1fr; gap: 18px; }
+      .history-sidebar { position: static; }
+      .history-sidebar .tabs { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .level-strip, .floors, .floors.four, .stack, .compare { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .wrap { padding: 8px; max-width: none; }
+      .mast, .level-pill, .matrix-shell, .floor-card, .stack-card, .flow-box, .log-row, .cmp { box-shadow: none; }
+      .history-sidebar { display: none; }
+      .panel[hidden] { display: block !important; }
+    }
+
+.table-wrap{overflow-x:auto;margin:16px 0}.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.flow-step{border:1px solid #d9d5ca;padding:14px;border-radius:10px}.flow-step b,.flow-step span{display:block}.flow-step span{font-size:.88rem}.history-content{min-width:0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="mast">
+      <div class="eyebrow">PACT · Project Agent Context Tracker</div>
+      <h1>Shared context. Reviewed decisions.</h1>
+      <p class="lede">PACT keeps the team’s agreed project context current. Build on the upstream wiki foundation pilot, capture evidence, review changes, and reconcile conflicting ideas through explicit agreement. People and agents retrieve the same approved records.</p>
+
+    </header>
+
+    <div class="history-layout">
+      <aside class="history-sidebar" aria-label="Plan navigation">
+        <nav>
+          <div class="nav-label">Plan</div>
+          <div class="tabs" role="tablist" aria-orientation="vertical" aria-label="Current plan">
+            <button class="tab" id="tab-current" role="tab" aria-selected="true" aria-controls="panel-current">Current plan</button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-label">Build wiki</div>
+            <div class="tabs">
+              <a class="tab" href="PACT-Technical-Breakdown.html">Technical breakdown</a><a class="tab" href="PACT-Tasks-FSD.html">Task module FSD</a>
+              <a class="tab" href="PACT-Example-Wiki.html">Example PACT wiki</a>
+            </div>
+          </div>
+          <div class="nav-group">
+            <div class="nav-label">History</div>
+            <div class="tabs" role="tablist" aria-orientation="vertical" aria-label="Plan history">
+              <button class="tab" id="tab-lifecycle" role="tab" aria-selected="false" aria-controls="panel-lifecycle">Lifecycle</button>
+              <button class="tab" id="tab-changelog" role="tab" aria-selected="false" aria-controls="panel-changelog">Changelog</button>
+              <button class="tab" id="tab-v04" role="tab" aria-selected="false" aria-controls="panel-v04">v0.4</button>
+              <button class="tab" id="tab-v03" role="tab" aria-selected="false" aria-controls="panel-v03">v0.3</button>
+              <button class="tab" id="tab-archive" role="tab" aria-selected="false" aria-controls="panel-archive">v0.2</button>
+            </div>
+          </div>
+        </nav>
+      </aside>
+      <main class="history-content">
+
+    <!-- ============================= LIFECYCLE ============================= -->
+    <div id="panel-lifecycle" class="panel" role="tabpanel" aria-labelledby="tab-lifecycle" hidden>
+      <section>
+        <h2>Version timeline</h2>
+        <p class="section-intro">
+          Each entry is a state the plan actually occupied. Reviews are events too —
+          reviews and implementation evidence explain each dated change below.
+        </p>
+
+        <div class="timeline"><div class="tl-item is-current"><div class="tl-dot"></div><div class="tl-head"><span class="tl-ver">v0.5</span><span class="tl-date">September 9, 2026</span><span class="badge current">Current</span></div><p class="tl-title">Integrated tasks and agent-managed boards</p><p class="tl-body">The user selected an integrated PACT direction after reviewing free self-hosted trackers and their field, agent and permission limitations. Codex documented the task board, typed fields, scoped MCP, cadence and bounded GitHub integration. The task FSD records implementation defaults and acceptance tests; no task application was deployed.</p></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-head"><span class="tl-ver">v0.4</span><span class="tl-date">September 7, 2026</span><span class="badge">Superseded September 9, 2026</span></div><p class="tl-title">Working pilot baseline and shared reconciliation</p><p class="tl-body">User requested implementation of the September 5 pilot review and a reconciliation section where multiple people agree on conflicting ideas. Codex updated the plan: reuse upstream wiki foundation, complete review/apply, introduce named-person agreement, and demonstrate PACT using a fictional PACT wiki. This is a planning update, not evidence of deployed multi-user approval.</p><div class="tl-meta"><span class="badge add">Pilot evidence gates</span><span class="badge add">Reconciliation inbox</span><span class="badge add">Example wiki</span></div></div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-head">
+              <span class="tl-ver">v0.2</span>
+              <span class="tl-date">Baseline</span>
+              <span class="badge superseded">Superseded</span>
+            </div>
+            <p class="tl-title">Project Wiki as the living source of truth</p>
+            <p class="tl-body">
+              Knowledge graph as memory, wiki as human interface, MCP as the agent API.
+              Everything bound together: intent, pinned mockup, acceptance criteria, and
+              delivery status in one ratified handoff packet. Claim → ratify → canon was
+              the write path. <code>get_handoff</code> was the deliverable for engineering
+              and QA. Contract: "if it is not in the graph, it is not decided."
+            </p>
+            <div class="tl-meta">
+              <span class="badge">~20 node types</span>
+              <span class="badge">Neo4j / FalkorDB / AGE</span>
+              <span class="badge">Astro wiki</span>
+              <span class="badge">Ratify everything</span>
+              <span class="badge">QA pixel oracle</span>
+            </div>
+          </div>
+
+          <div class="tl-item is-review">
+            <div class="tl-dot"></div>
+            <div class="tl-head">
+              <span class="tl-ver">Review pass</span>
+              <span class="tl-date">Aug 26, 2026</span>
+              <span class="badge">20 findings</span>
+            </div>
+            <p class="tl-title">Adversarial critique — where does this break?</p>
+            <p class="tl-body">
+              Deliberate hole-poking, prompted by the concern that a knowledge-graph store
+              is hard to keep from going stale. Five findings were rated fatal if ignored:
+              the ratification bottleneck, the unenforceable "not in the graph" contract,
+              Figma remaining the real design master, status split-brain with Linear/Jira,
+              and graph rot itself. The core objection: v0.2 correctly diagnosed document
+              rot, then specified a <em>higher-maintenance</em> merge to replace it.
+            </p>
+            <div class="tl-meta">
+              <span class="badge rm">5 fatal</span>
+              <span class="badge chg">9 high</span>
+              <span class="badge">6 medium</span>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-head">
+              <span class="tl-ver">v0.3</span>
+              <span class="tl-date">Aug 26, 2026</span>
+              <span class="badge superseded">Superseded Sep 7, 2026</span>
+            </div>
+            <p class="tl-title">Project context portal — shared context, not a second brain</p>
+            <p class="tl-body">
+              Reframed around the actual goal: a collaboration store for project context
+              that every teammate's Cursor can read and write through MCP. Postgres per
+              project. Wiki is a shell over those rows. Designers get a non-Cursor upload
+              path. The rot kill-switch is the suggest-vs-apply split: evidence lands
+              immediately, plan objects wait for a human confirm.
+            </p>
+            <div class="tl-meta">
+              <span class="badge add">11 content types</span>
+              <span class="badge add">1 DB per project</span>
+              <span class="badge add">Suggest vs apply</span>
+              <span class="badge add">14 battle tests</span>
+              <span class="badge add">Kill criteria</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What survived, at a glance</h2>
+        <div class="compare">
+          <div class="cmp old">
+            <h4>v0.2 — the shape that broke</h4>
+            <ul>
+              <li>Knowledge graph is the canonical memory of the organization</li>
+              <li>Agents run Cypher through <code>query_graph</code></li>
+              <li>Every extracted claim needs ratification before it is real</li>
+              <li>Wiki is the design master; mockups pinned by checksum</li>
+              <li>Wiki owns delivery status and blocks "done" on AC pass</li>
+              <li>Tenancy is a <code>projectId</code> on every node</li>
+              <li>Astro, because the wiki should feel static</li>
+            </ul>
+          </div>
+          <div class="cmp">
+            <h4>v0.3 — the shape that holds</h4>
+            <ul>
+              <li>Postgres store of project context the team chooses to share</li>
+              <li>Typed MCP tools only — no query language for agents</li>
+              <li>Evidence applies; only plan-shaped changes need confirm</li>
+              <li>Figma stays the authoring tool; portal keeps versioned copies + pin age</li>
+              <li>Plan-level deliverable status; ticket status stays in the tracker</li>
+              <li>One database per project — isolation is a connection</li>
+              <li>Any SSR app; the framework is not the product</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>The idea that did not change:</strong> every teammate's agent should be
+          looking at the same project, through one shared API, with provenance and actors
+          on writes. v0.3 is the same ambition with a maintenance budget it can survive.
+        </div>
+      </section>
+
+      <section>
+        <h2>Findings that drove the rewrite</h2>
+        <p class="section-intro">
+          The review produced 20 findings. These are the ones that changed the design.
+          "Accepted risk" means we kept the exposure knowingly rather than adding machinery.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Finding</th>
+              <th>Severity</th>
+              <th>Disposition in v0.3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ratification is the product — and the bottleneck</td>
+              <td>Fatal</td>
+              <td><strong>Addressed.</strong> Confirm gate narrowed to plan objects; meeting extracts capped; notes and files apply immediately.</td>
+            </tr>
+            <tr>
+              <td>"If it is not in the graph, it is not decided" is unenforceable</td>
+              <td>Fatal</td>
+              <td><strong>Addressed.</strong> Claim narrowed — the portal is the shared context the team puts in one place, not a policing of reality.</td>
+            </tr>
+            <tr>
+              <td>Figma stays the real design master; pins go stale</td>
+              <td>Fatal</td>
+              <td><strong>Partially.</strong> Stopped claiming otherwise; wiki drop zone + pin age shown. Origin watchers deferred to M4.</td>
+            </tr>
+            <tr>
+              <td>Status split-brain with Linear/Jira</td>
+              <td>Fatal</td>
+              <td><strong>Addressed.</strong> v1 does not own ticket status. Deliverable status is plan-level only.</td>
+            </tr>
+            <tr>
+              <td>Knowledge graphs do not stay true; this schema makes rot expensive</td>
+              <td>Fatal</td>
+              <td><strong>Addressed.</strong> Postgres, fewer types, timestamps, activity feed, pin vs latest, suggestion inbox as the gardener surface.</td>
+            </tr>
+            <tr>
+              <td>Transcript extraction floods the store with junk</td>
+              <td>High</td>
+              <td><strong>Addressed.</strong> Precision over recall, ~15-item cap, raw Source always kept, plan hits queue as suggestions.</td>
+            </tr>
+            <tr>
+              <td>The ontology is a product before the product exists</td>
+              <td>High</td>
+              <td><strong>Addressed.</strong> ~20 node types cut to 11 tables; rule added: no new type until a real ingest is blocked.</td>
+            </tr>
+            <tr>
+              <td><code>query_graph</code> with Cypher is a security hole</td>
+              <td>High</td>
+              <td><strong>Addressed.</strong> Removed. Typed tools only, server-side filters.</td>
+            </tr>
+            <tr>
+              <td>Conflict nodes will not catch semantic contradictions</td>
+              <td>High</td>
+              <td><strong>Addressed.</strong> Promise narrowed to detectable cases; contradictory decisions are both recorded with actor and time.</td>
+            </tr>
+            <tr>
+              <td>Astro is a poor fit for an authenticated ops app</td>
+              <td>High</td>
+              <td><strong>Addressed.</strong> Framework mandate dropped; wiki is an app over the same API MCP calls.</td>
+            </tr>
+            <tr>
+              <td>Graph DB choice is under-specified and heavy</td>
+              <td>High</td>
+              <td><strong>Addressed.</strong> Postgres is the system of record. Graph only as a later read model if a query proves it.</td>
+            </tr>
+            <tr>
+              <td>Per-user MCP identity is messy in real clients</td>
+              <td>High</td>
+              <td><strong>Partially.</strong> Per-user PAT + changelog actor. A shared team token remains possible — treated as an incident, test B12.</td>
+            </tr>
+            <tr>
+              <td><code>readyForBuild</code> gates get bypassed or freeze the team</td>
+              <td>High</td>
+              <td><strong>Addressed.</strong> Hard gate removed from v1. AC and mockups are context, not a build blocker.</td>
+            </tr>
+            <tr>
+              <td>AC bound to mockup checksums will thrash</td>
+              <td>High</td>
+              <td><strong>Addressed.</strong> Binding is optional; pin defines "current"; re-bind hell deferred with the QA oracle.</td>
+            </tr>
+            <tr>
+              <td>This is the fourth wiki; incentives point at rot</td>
+              <td>High</td>
+              <td><strong>Partially.</strong> Ingest happens where people already work (Cursor) plus a designer drop zone. Adoption is still a human problem.</td>
+            </tr>
+            <tr>
+              <td>Embedded HTML prototypes are an XSS and drift problem</td>
+              <td>Medium</td>
+              <td><strong>Addressed.</strong> Sandbox origin required; HTML POCs deferred to M4.</td>
+            </tr>
+            <tr>
+              <td>Screenshot evidence is a flaky QA oracle</td>
+              <td>Medium</td>
+              <td><strong>Addressed.</strong> Removed from v1 entirely.</td>
+            </tr>
+            <tr>
+              <td>Handoff packs cannot beat attention limits</td>
+              <td>Medium</td>
+              <td><strong>Addressed.</strong> Capped <code>get_overview</code> / <code>get_context</code> / <code>get_report_pack</code> with citations to fetch more.</td>
+            </tr>
+            <tr>
+              <td>Graph + blobs + embeddings is three sources of truth</td>
+              <td>Medium</td>
+              <td><strong>Addressed.</strong> Embeddings deferred to M4; Postgres full-text first.</td>
+            </tr>
+            <tr>
+              <td>M1–M4 is several products; value only lands at M4</td>
+              <td>Medium</td>
+              <td><strong>Addressed.</strong> M1 is now "two Cursors see the same note," with kill criteria at each milestone.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout warn">
+          <strong>Accepted risks carried into v0.3:</strong> notes still pile up; the
+          suggestion inbox still needs a human to open it; pins still age until origin
+          watchers exist; and a team that never ingests still ends up with an empty portal.
+          Software made these visible. It did not make them go away.
+        </div>
+      </section>
+
+      <section>
+        <h2>Recording the next version</h2>
+        <p class="section-intro">
+          Convention for this page, so the history stays honest as the plan moves.
+        </p>
+        <div class="floors">
+          <article class="floor-card">
+            <div class="role">1 · Supersede</div>
+            <div class="score">Never overwrite</div>
+            <p class="note">Copy the current plan into a new archived panel with a <em>Superseded</em> badge and its date. The previous version stays readable in full.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">2 · Log the delta</div>
+            <div class="score">Removed / Changed / Added / Kept</div>
+            <p class="note">Every entry names what moved and the reason that forced it. A change with no reason is a preference, and preferences rot.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">3 · Date the review</div>
+            <div class="score">Reviews are events</div>
+            <p class="note">Add a timeline entry for the critique or decision that triggered the version, not just the version itself. That is where the reasoning lives.</p>
+          </article>
+        </div>
+        <div class="version-key">
+          <span class="badge rm">Removed</span>
+          <span class="badge chg">Changed</span>
+          <span class="badge add">Added</span>
+          <span class="badge keep">Kept</span>
+          <span class="badge superseded">Superseded</span>
+          <span class="badge current">Current</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================= CHANGELOG ============================= -->
+    <div id="panel-changelog" class="panel" role="tabpanel" aria-labelledby="tab-changelog" hidden><section id="changes-project-neutral"><h2>Project-independent instances · September 11, 2026</h2><p>At the user’s request, Codex removed customer identities, external workspace dependencies and assigned migration targets. Platform plan v0.3 makes clean installation the default and migration optional. Project facts live in instance configuration and data. Generalized archives retain original hashes and record the editorial revision in the import manifest.</p><p><a href="PACT-Platform-Upgrade-Plan.html">Platform plan v0.3</a> · <a href="SOURCE-MATERIAL.md">Provenance and archive handling</a></p></section><section id="changes-v05"><h2>v0.4 to v0.5 · September 9, 2026</h2><p>Trigger: the user's request to specify task tracking inside PACT after reviewing self-hosted Monday alternatives. Actor: Codex, following that product direction. Documentation status only; detailed FSD defaults remain subject to implementation review.</p><div class="table-wrap"><table><thead><tr><th>Kind</th><th>Change</th><th>Reason</th></tr></thead><tbody><tr><td>Changed</td><td>PACT Tasks owns execution state alongside the approved-context wiki.</td><td>The desired workflow is an agent-managed editable task table without required software subscription or vendor feature gates.</td></tr><tr><td>Added</td><td>Task FSD, T0 through T7 implementation work and 25 acceptance scenarios.</td><td>Make UI, fields, permissions, scheduling, GitHub, migration and operating scope concrete.</td></tr><tr><td>Removed</td><td>Mandatory external tracker ownership for the pilot.</td><td>Integrate tasking into the existing application instead of depending on a separate paid product.</td></tr><tr><td>Kept</td><td>One project database, Neon preference, shared application services, evidence and named-human agreement.</td><td>Task CRUD must not weaken approved-context policy or add unnecessary infrastructure.</td></tr></tbody></table></div><p>Archived plan v0.4 · Archived implementation guide v0.4 · <a href="PACT-Tasks-FSD.html">Task FSD</a></p></section><section id="changes-v04"><h2>v0.3 → v0.4 · September 7, 2026</h2><p>Trigger: the working upstream wiki foundation pilot, September 5 source review, and September 7 user request for multiple-person reconciliation. Actor: Codex, implementing the user’s planning direction.</p><div class="table-wrap"><table><thead><tr><th>Kind</th><th>Change</th><th>Reason</th></tr></thead><tbody><tr><td>Changed</td><td>Next.js/Payload/Postgres/MCP becomes the build baseline. Gates A–E replace portal assembly milestones.</td><td>An implementation exists; prove behavior and team usefulness before adding infrastructure.</td></tr>
+<tr><td>Added</td><td>Conflict queue, facilitator, sources, meeting evidence, exact resolution, required approvers, objections, and decision receipt.</td><td>Conflicting ideas need an explicit shared decision, not an automatic merge.</td></tr>
+<tr><td>Added</td><td>Revision-bound unanimity for at least two named people; stale-target and changed-policy checks.</td><td>Agreement must identify the exact decision and cannot survive an unreviewed change.</td></tr>
+<tr><td>Added</td><td>Fictional interactive PACT wiki and a later real self-use path.</td><td>Make the proposed user experience tangible without presenting simulated approvals as real.</td></tr>
+<tr><td>Changed</td><td>Current/approved read contract, permission enforcement, source revisions, and retrieval evaluation.</td><td>Code inspection exposed differences between implementation and presentation promises.</td></tr>
+<tr><td>Removed from immediate scope</td><td>Separate API service, registry/provisioning, broad type catalog, and integration-first work.</td><td>Reduce the first implementation to one dependable workflow.</td></tr>
+<tr><td>Kept</td><td>One database per project, evidence provenance, human decisions, source history, same store for wiki and agents.</td><td>These remain the product’s central constraints.</td></tr></tbody></table></div><p>Archived standalone plan: v0.3. Archived implementation guidance: technical baseline v0.3. Review rationale: <a href="SOURCE-MATERIAL.md">September 5 pilot review</a>.</p></section>
+      <section>
+        <h2>v0.2 → v0.3 changelog</h2>
+        <p class="section-intro">
+          Grouped by kind of move. Each row names what changed and the finding that
+          forced it. Read this as the audit trail — the plans themselves are just the
+          before and after states.
+        </p>
+
+        <div class="log-group">
+          <h3><span class="badge rm">Removed</span> Things we stopped believing</h3>
+          <div class="log">
+            <div class="log-row">
+              <div class="log-what">
+                Knowledge graph as the primary store
+                <span class="sub">Neo4j / FalkorDB / Postgres+AGE</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> graph traversal was never the bottleneck — the real queries are
+                one or two hops. What we actually needed was relational integrity, ACLs,
+                blob metadata, and restorable backups. Three candidate engines also meant the
+                choice was unmade, so M1 would have stalled on infrastructure.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                <code>query_graph</code> / agent-written Cypher
+              </div>
+              <p class="log-why">
+                <em>Why:</em> agents generating a query language means injection, unbounded
+                scans, cost bombs, and cross-project leaks. "Deterministic snapshot" was
+                asserted but never specified. Replaced by typed tools with server-side filters.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                The contract "if it is not in the graph, it is not decided"
+              </div>
+              <p class="log-why">
+                <em>Why:</em> that is a culture change, not a feature. Executives decide in
+                rooms, designers iterate in Figma, engineers merge. The slogan guaranteed the
+                store would be a lagging journal that agents cited with false confidence.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Ratify-everything write path
+                <span class="sub">Claim → review → canon</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> after two weeks of meetings the queue becomes a pile nobody
+                clicks through. People route around it, and agents read proposed items as
+                true because canon is thin. The gate now applies only where a wrong write
+                actually hurts.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Wiki-owned delivery status
+                <span class="sub">WorkItem todo / doing / done</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> the plan invented status objects while explicitly not replacing
+                Linear/Jira. Two status fields diverge within a week, and derived
+                percent-complete becomes the vibes slider v0.2 mocked.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                QA pixel oracle and <code>readyForBuild</code> hard gate
+                <span class="sub">record_ac_result, AC bound to checksums</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> fonts, DPI, theme, and dynamic data make screenshot comparison
+                flaky, so agents either rubber-stamp or fail everything. The hard gate also
+                assumed a design freeze, while most product work overlaps design and build.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Astro as the wiki framework
+              </div>
+              <p class="log-why">
+                <em>Why:</em> this is an authenticated ops app — queues, boards, uploads, live
+                status — not a content site. "Static-feeling with rebuild on ratify" also
+                introduced a cache-invalidation split brain against live MCP reads.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Node-type sprawl
+                <span class="sub">Claim, Conflict, Persona, Journey, DesignToken, ComponentSpec, TestCase, Invariant, WikiPage…</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> wrong type boundaries are expensive to migrate and invite
+                arguments about whether something is a Story or a WorkItem instead of
+                shipping. Cut to 11 tables with a rule: no new type until a real ingest is blocked.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3><span class="badge chg">Changed</span> Same intent, different mechanism</h3>
+          <div class="log">
+            <div class="log-row">
+              <div class="log-what">
+                Tenancy
+                <span class="sub"><code>projectId</code> on every node → one database per project</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> a filter you must remember will eventually be forgotten. A
+                connection boundary fails closed. Cross-project access now requires
+                membership plus an explicit <code>use_project</code>.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Design artifacts
+                <span class="sub">Wiki is the master → wiki holds versioned copies</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> designers iterate in Figma and get nothing back from publishing
+                elsewhere, so the first skipped publish made the handoff lie. Now Figma stays
+                the authoring tool, the portal keeps dated copies, and pin age is displayed
+                so staleness is visible rather than denied.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Extraction posture
+                <span class="sub">Aggressive with provenance spans → shy, capped, precision-first</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> meetings are jokes, half-decisions, and people talking over each
+                other. High recall fills the queue with junk that has a quote span attached
+                and still is not what anyone decided. Cap is roughly 15 items per meeting.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Write gate
+                <span class="sub">Ratify all canon → suggest vs apply</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> the danger is not a wrong note, it is a silently rewritten
+                roadmap. Evidence (sources, notes, uploads, explicit decisions) applies
+                immediately. Roadmap, milestone dates, new deliverables, and extracted AC
+                queue as Suggestions until a human confirms.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                MCP surface
+                <span class="sub">get_handoff / ratify / set_status → get_overview, get_context, get_report_pack, ingest_*, confirm_suggestion, pin_artifact</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> the tools now match how people actually talk to Cursor — add
+                this meeting, add this file, what is true about X, write Friday's report —
+                instead of modeling a build-and-QA pipeline we are not ready to enforce.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Role of the wiki
+                <span class="sub">Canonical memory → shell over the store</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> pages are queries plus light narrative. This keeps the promise
+                that page text cannot override a record, without pretending the pages
+                themselves are the database.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Build sequence
+                <span class="sub">M1 graph skeleton → M1 "two Cursors see the same note"</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> v0.2 asked for process change at M1 and delivered value at M4.
+                Most internal tools die in that gap. Every milestone now has a kill criterion.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3><span class="badge add">Added</span> New in v0.3</h3>
+          <div class="log">
+            <div class="log-row">
+              <div class="log-what">
+                Suggestion and Changelog as first-class types
+              </div>
+              <p class="log-why">
+                <em>Why:</em> rot is invisible until you can see pending changes and recent
+                activity. The suggestion inbox is the gardener surface; the changelog is how
+                the team notices drift, spam extracts, and who actually wrote what.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Wiki drop zone for designers
+                <span class="sub">Non-Cursor write path</span>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> if ingest only works inside Cursor, design context never
+                arrives and the portal is a lie. Uploads write the same Artifact table MCP
+                reads.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Battle tests B1–B14
+              </div>
+              <p class="log-why">
+                <em>Why:</em> each test names a pass condition and an explicit "must not
+                ship" — auto-rewriting roadmaps, silent pin switches, cross-project leaks,
+                double-applied confirms, agents answering from chat history when MCP is down.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Kill criteria per milestone
+              </div>
+              <p class="log-why">
+                <em>Why:</em> a plan with no stopping condition becomes a platform project.
+                If nobody pulls context or generates a report in anger by M3, the catalog is
+                too heavy and gets cut back to Source, Note, and Artifact.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                <code>get_report_pack</code>
+              </div>
+              <p class="log-why">
+                <em>Why:</em> generating status and exec reports was a real goal that v0.2
+                only implied. The pack returns structured deltas with citations; the agent
+                writes prose, and pending suggestions are reported as pending — never as
+                shipped plan.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Rule: skills may not keep local project memory
+              </div>
+              <p class="log-why">
+                <em>Why:</em> a Cursor skill that maintains a local markdown file is the exact
+                failure we are replacing — context one person can see. Skills may only call
+                this project's MCP.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Named residual risks
+              </div>
+              <p class="log-why">
+                <em>Why:</em> v0.2 promised properties the architecture could not deliver
+                (automatic contradiction detection, a QA oracle, organizational canon). v0.3
+                states what remains unsolved so nobody plans around a guarantee that does not exist.
+              </p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">
+                Benefits: hub, fewer recap meetings, less tribal memory, tracker impact prompts
+              </div>
+              <p class="log-why">
+                <em>Why:</em> the product is only worth the process if important information
+                actually runs through it. Named the payoff: one latest picture, fewer
+                explain-it-again meetings, context out of people's heads, and — when a
+                tracker is connected — a prompt that scope-changing ingest may have made
+                Jira/Linear tasks stale, without silently rewriting them.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3><span class="badge keep">Kept</span> Load-bearing ideas from v0.2</h3>
+          <div class="log">
+            <div class="log-row">
+              <div class="log-what">Provenance, actor, and timestamp on every write</div>
+              <p class="log-why"><em>Why:</em> without it there is no audit, no correction path, and no way to tell an extraction from a human decision.</p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">Supersede, don't delete</div>
+              <p class="log-why"><em>Why:</em> superseded decisions and older artifact versions stay visible. History is how contradictions get noticed at all.</p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">Raw source outlives the extract</div>
+              <p class="log-why"><em>Why:</em> a failed or wrong extraction must never lose the meeting. The blob lands before anything is parsed.</p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">Narrative cannot override records</div>
+              <p class="log-why"><em>Why:</em> prose that sounds finished is how documents rot. Page text is labeled narrative and loses to a record.</p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">Agents identify as a person</div>
+              <p class="log-why"><em>Why:</em> anonymous mutation makes the changelog fiction. Per-user tokens, actor recorded on every call.</p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">MCP as the shared API</div>
+              <p class="log-why"><em>Why:</em> this was always the point — every teammate's agent looking at the same project instead of reconstructing a brief from five tools.</p>
+            </div>
+            <div class="log-row">
+              <div class="log-what">Fail closed rather than guess</div>
+              <p class="log-why"><em>Why:</em> empty results, explicit errors, and labeled gaps beat a confident hallucination built on missing context.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================= CURRENT v0.5 ============================= -->
+<div id="panel-current" class="panel" role="tabpanel" aria-labelledby="tab-current"><div class="archive-banner"><span class="badge current">Current</span><span>PACT plan v0.5 · September 9, 2026 · <a href="PACT-Plan.html">Standalone plan</a></span></div>
+<!-- BEGIN SYNCHRONIZED PLAN -->
+<section id="product"><h2>The product</h2><p>PACT keeps the team’s agreed project context current. Meetings and documents become source-linked updates that people review; the approved context is available through a wiki and connected agents. The same application also holds task execution state, with an editable table for people and scoped operations for agents. Approved context and task state remain distinct records with distinct permissions.</p><p>The pilot focuses on one feature area within one project. Its useful output is a trustworthy answer to “what have we agreed, why, and what is still unresolved?” Each answer identifies approved record revisions and supporting evidence. The task board answers who owns the work, its status and priority, and when it is due or next reviewed.</p><div class="callout">The operating promise: the next person can retrieve the agreed change without reconstructing the meeting. Benefits depend on capturing important decisions and keeping review manageable.</div></section>
+<section id="baseline"><h2>Implementation baseline</h2><p>Use the upstream wiki foundation application as the implementation foundation: Next.js, Payload CMS, Postgres, and hosted MCP in one application. One deployment binds to one project database. Install an empty instance by default; migrating existing knowledge or tasks is optional. Project identity, members and integrations belong in that instance’s configuration and database. Shared application functions enforce read, review, and publication rules for every client.</p><div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status</th><th>Remaining validation or work</th></tr></thead><tbody><tr><td>Wiki, CMS, hosted MCP, source text capture, content versions</td><td>Present in inspected pilot code</td><td>Exercise a repeatable two-user flow against an actual deployment.</td></tr>
+<tr><td>Proposals and publication</td><td>Building blocks present</td><td>Complete before/after edits, revision checks, approval receipts, and consistent policy across write paths.</td></tr>
+<tr><td>Search and answers</td><td>Basic retrieval present</td><td>Search the complete eligible corpus, improve matching, return citations and explicit gaps, evaluate fresh-session answers.</td></tr>
+<tr><td>Conflict detection and group reconciliation</td><td>Planned workflow</td><td>Existing reconciliation contains a project-specific check. Add a general conflict queue and explicit group agreement.</td></tr>
+<tr><td>Integrated tasks, custom-column board, task MCP, cadence and GitHub links</td><td>Specified, not implemented</td><td>Deliver work packages T0 through T7 in the task FSD; validate each before claiming availability.</td></tr><tr><td>Original-file capture, advanced design integration and project provisioning</td><td>Separately scoped</td><td>Existing artifact and approved-context links are sufficient for the task pilot.</td></tr></tbody></table></div><p>The context baseline was inspected September 5, 2026 and task-related collections and key authentication were rechecked September 9. Deployed behavior and adoption have not been verified. The example wiki is a fictional interactive prototype, not a database-backed deployment.</p></section>
+<section id="truth"><h2>What counts as current</h2><div class="table-wrap"><table><thead><tr><th>State</th><th>Meaning</th><th>Default presentation</th></tr></thead><tbody><tr><td>Evidence</td><td>Material supplied by a person or connector; stored with identity, source metadata, and a stable revision.</td><td>Cite what the source says. It does not automatically establish an agreed requirement.</td></tr>
+<tr><td>Proposed change</td><td>An interpretation or requested update awaiting review.</td><td>Show separately from approved context, with a real diff and cited evidence.</td></tr>
+<tr><td>Approved context</td><td>An authorized decision applied to a specific record revision.</td><td>Default wiki and agent answer; includes provenance, approver information, and conflict notices.</td></tr>
+<tr><td>Superseded or rejected</td><td>Earlier context or a proposal that was not accepted.</td><td>Retained in history; excluded from default current answers.</td></tr></tbody></table></div><p>Newest evidence is not automatically the current plan. Competing approved statements create an unresolved conflict instead of silently choosing the last timestamp. Publication state is separate from visibility: private project members may read approved content without making it public.</p><p>PACT owns agreed intent, project decisions and task execution state in scope. Its wiki owns approved requirements; its task module owns assignment, status, priority and cadence. GitHub owns code and PR state; Figma owns editable designs. A PACT artifact pin identifies a chosen design snapshot. Reports label pending proposals, missing evidence, and unresolved conflicts.</p></section>
+<section id="workflow"><h2>The daily workflow</h2><div class="flow"><div class="flow-step"><b>Capture</b><span>Organizer supplies meeting text or a document. Store evidence before interpreting it.</span></div><div class="flow-step"><b>Propose</b><span>Agent or person identifies a bounded edit with the source passage and affected record.</span></div><div class="flow-step"><b>Review</b><span>Routine update goes to one reviewer. Conflicting ideas go to reconciliation.</span></div><div class="flow-step"><b>Apply</b><span>Validate agreement and base revision, write the change and decision receipt together.</span></div><div class="flow-step"><b>Share</b><span>Wiki and fresh agent sessions retrieve the same approved context and outstanding questions.</span></div></div><p>Capture should fit the meeting organizer’s existing work. Start with extracted text and retain extraction metadata. Original-file upload is a separately tracked capability; never claim original bytes were preserved when only converted text was received. Repeated capture is idempotent; corrected evidence creates a revision.</p></section>
+<section id="reconciliation"><h2>Reconciliation: agree on a way forward</h2><p>The review area has two queues: ordinary proposed updates and conflicts requiring shared agreement. A conflict can be reported by a person, found by a deterministic check, or suggested by an agent. Automated findings are possible conflicts until triaged; the product does not promise complete automatic detection.</p><p>Each case holds the question to resolve, competing statements and source revisions, affected records, practical impact, a facilitator, required approvers, a due or review date, and the next action. Related findings are grouped into the same case. Show who is waiting on whom and how long the case has been open.</p><div class="flow"><div class="flow-step"><b>Triage</b><span>Confirm the conflict, assign its owner, and identify the people whose agreement is required.</span></div><div class="flow-step"><b>Discuss</b><span>Compare cited positions asynchronously or prepare a meeting agenda from the case.</span></div><div class="flow-step"><b>Propose resolution</b><span>Attach the meeting source and write exact decision wording plus affected-record diffs.</span></div><div class="flow-step"><b>Collect agreement</b><span>Each required person approves that resolution revision or records an objection.</span></div><div class="flow-step"><b>Apply & close</b><span>After valid agreement, apply once and link the new record, evidence, approvals, and prior version.</span></div></div><div class="table-wrap"><table><thead><tr><th>Situation</th><th>Decision rule</th><th>Effect on current context</th></tr></thead><tbody><tr><td>Routine proposal</td><td>One authorized reviewer accepts a specific proposed revision.</td><td>Only the accepted patch is applied; source and previous record revision remain available.</td></tr>
+<tr><td>Conflicting requirements or ideas</td><td>At least two distinct named human approvers; all required approvers explicitly agree to the same resolution revision.</td><td>The prior approved record remains current with a conflict notice until application succeeds. If no approved baseline exists, show unresolved.</td></tr>
+<tr><td>Objection or missing agreement</td><td>An objection blocks approval; silence, meeting attendance, and an agent summary do not count as agreement.</td><td>Stay open, revise, or defer with an owner and review date. No automatic acceptance.</td></tr>
+<tr><td>Changed resolution or affected record</td><td>A changed resolution invalidates prior approvals. A changed target revision requires rebase and renewed review.</td><td>Do not apply a stale patch. Preserve the earlier votes and reasons in history.</td></tr>
+<tr><td>Unresolvable or incorrectly flagged conflict</td><td>Facilitator records deferral, duplicate linkage, or dismissal with a reason; affected owners can reopen.</td><td>Administrative closure cannot amend the approved plan or bypass the agreement rule.</td></tr></tbody></table></div><p>Named people can review, reconcile and approve through their local agent over MCP. Approval requires an explicit wiki:approve grant on a key sponsored by that reviewer and their instruction for the current resolution. Agents cannot approve for another person or enable their own delegation. Decision history and application evidence retain the reviewer, credential and agent; several agents for one reviewer count as one person. Preparation or task completion alone never approves a resolution.</p><p>Default conflict policy is unanimity among the named required approvers, with at least two distinct people. Product and engineering are a useful starting pair; include design, QA, or another affected owner when needed. Participants may comment without being required approvers. The facilitator coordinates and cannot approve for another person.</p><p>The approver list is set during triage and frozen once approval begins. Changes require a recorded reason, authorization by the project decision owner, a new policy revision, and renewed agreement. Substitutions cannot silently remove an objection. Unresolved disputes escalate to the project decision owner to organize further discussion or an explicit authority change; no implicit majority or tie-break rule exists in the pilot.</p><div class="callout">A meeting is a way to reach a decision. Its transcript is evidence; a meeting summary is a proposed resolution. Neither substitutes for each required person’s explicit agreement.</div></section>
+<section id="ownership"><h2>Ownership and review load</h2><div class="table-wrap"><table><thead><tr><th>Role</th><th>Responsibility</th></tr></thead><tbody><tr><td>Meeting organizer / contributor</td><td>Capture relevant evidence by the next business day; identify affected context.</td></tr>
+<tr><td>Routine reviewer and backup</td><td>Accept, edit, reject, or route a proposal to reconciliation.</td></tr>
+<tr><td>Conflict facilitator</td><td>Maintain a decision-ready case, agenda, owner, due date, and follow-up; avoid duplicate meetings.</td></tr>
+<tr><td>Required approvers</td><td>Approve the exact resolution or explain the objection. Agreement cannot be delegated to an agent.</td></tr>
+<tr><td>Project decision owner</td><td>Maintain decision authority and reviewer assignments; address overdue or stuck cases transparently.</td></tr></tbody></table></div><p>An owner and next action are mandatory for active cases. Deferral includes a reason and review date. Inbox age is visible in the wiki and agent overview. Expiry never becomes acceptance. Use asynchronous agreement for straightforward cases; meet when actual discussion is needed.</p></section>
+<section id="tasks"><h2>Tasks and agent-managed boards</h2><p>Build task tracking inside PACT using the existing Next.js/Payload/Postgres application. The required workflow runs without a paid software activation or seat entitlement. Keep Neon as the preferred database and Railway for the application and scheduled processing. A database change requires a demonstrated limitation or compelling measured benefit.</p><div class="table-wrap"><table><thead><tr><th>Capability</th><th>Required behavior</th></tr></thead><tbody><tr><td>Board and fields</td><td>Login, editable task table, status/person/date/priority/type columns, administrator-defined typed fields, saved shared views, filtering, sorting, grouping and a task detail drawer.</td></tr><tr><td>Work and updates</td><td>Bugs, features, requests and to-dos; comments and activity; archive/restore; due and review dates; simple recurring tasks and in-app notifications.</td></tr><tr><td>Agents</td><td>Discover schema, paginate, create, assign, update, comment and export within granted boards. Share authorization, validation and concurrency rules with the browser. Revoke credentials effectively.</td></tr><tr><td>Context and artifacts</td><td>Pin approved PACT record revisions and link GitHub/Figma artifacts. A newer approved revision prompts explicit adoption; a draft does not become task authority.</td></tr><tr><td>GitHub</td><td>Start with manual issue/PR links. An optional signed webhook rule can move a driving PR's task from In progress to In review. No automatic Done or requirement publication.</td></tr><tr><td>Ownership</td><td>Ordinary task edits require task rights. Requirement changes retain PACT review and named-human agreement rules. Task credentials cannot cast approval votes.</td></tr></tbody></table></div><p>One project deployment starts with one board and may add boards within that project. A focused pilot excludes formulas, mirrored columns, Gantt, resource planning, native task uploads, full two-way issue sync and arbitrary workflow scripts. The detailed contract, defaults, delivery packages and acceptance tests are in the <a href="PACT-Tasks-FSD.html">task FSD</a>.</p><div class="callout">The baseline API-key scope behavior must be corrected before shared task-agent writes. Reusing login and MCP reduces setup work; it does not supply an implemented task grid or secure task permissions automatically.</div></section>
+<section id="scope"><h2>Scope and architecture</h2><ul><li>Keep one application and one project database for the first team workflow. Add shared policy functions inside the application before considering new services.</li><li>Reuse Sources, Records, change proposals, discussion items, relations, and versions. Add structured resolution and approval records where independent identity and concurrency require them. Add separate task, board, field, view, activity and schedule collections with common policy functions.</li><li>Begin with Current project, Tasks, Sources, Review & reconciliation, and Changes. A broad content taxonomy is not a prerequisite.</li><li>Provide a browser review path for participants who do not use an agent client. Ordinary capture credentials must not grant unrestricted publication.</li><li>Defer a registry, cross-project picker, automatic provisioning, separate API service, generalized extraction workers, semantic conflict engine, and integrations beyond the bounded task/GitHub scope until measured needs justify them.</li><li>Keep scoped identity, recoverable evidence, historical revisions, and transactional application in the first implementation. Infrastructure simplicity does not remove these correctness requirements.</li></ul></section>
+<section id="delivery"><h2>Build sequence and evidence gates</h2><div class="table-wrap"><table><thead><tr><th>Gate</th><th>Scope</th><th>Exit evidence</th></tr></thead><tbody><tr><td>A · Shared context</td><td>Reproduce the upstream wiki foundation baseline with one project, separate credentials, and a small fixture.</td><td>Two people retrieve the same approved record ID and revision through wiki and MCP.</td></tr>
+<tr><td>B · Reviewed change</td><td>Capture a meeting; propose a complete diff; accept or reject; publish with a receipt.</td><td>A fresh agent session cites the accepted revision. Retries apply once. Stale approvals cannot publish.</td></tr>
+<tr><td>C · Reconciliation</td><td>One conflict, its competing sources, a meeting record, and agreement from two named people.</td><td>One approval is insufficient; objections remain visible; editing the resolution resets agreement; current context changes only after valid approval and apply.</td></tr>
+<tr><td>T · Task delivery</td><td>After shared identity is reliable, build the table and task MCP, then pinned context, cadence, bounded GitHub events and migration/restore tooling.</td><td>FSD T0 through T7 and AT-01 through AT-25 supply the evidence. Task mutations preserve approved-context policy.</td></tr><tr><td>D · Team usefulness</td><td>One project and feature area; product, engineering, and design or QA; a two-week evaluation after B and C work and the selected task-pilot gates pass.</td><td>Measure decision coverage, answer quality, review effort, and backlog age against a baseline.</td></tr>
+<tr><td>E · Reuse and expansion</td><td>Clean second deployment, then the next observed need.</td><td>Instance facts live in the database. Extend the validated task/context deployment with advanced artifact handling or external tracker synchronization only when needed.</td></tr></tbody></table></div></section>
+<section id="success"><h2>Pilot scorecard</h2><p>Select one project, one feature area, and three participants representing product, engineering, and design or QA. Name the routine reviewer, conflict facilitator, and a backup. Time representative questions using today’s workflow before the evaluation. Treat these targets as hypotheses, not demonstrated results.</p><div class="table-wrap"><table><thead><tr><th>Measure</th><th>Starting target</th></tr></thead><tbody><tr><td>Decision coverage</td><td>At least 90% of independently identified in-scope decisions captured by the next business day.</td></tr>
+<tr><td>Answer quality</td><td>At least 9 of 10 known-answer questions cite the expected approved record and source; evaluate unknown and conflicting cases separately.</td></tr>
+<tr><td>Time to current answer</td><td>Median below two minutes and better than the baseline, measured in fresh agent sessions or the wiki.</td></tr>
+<tr><td>Review effort</td><td>Median below five minutes for ordinary proposals from a meeting; track conflict discussion time separately.</td></tr>
+<tr><td>Backlog</td><td>No unowned active case. Routine reviews within two business days; conflicts have an agreed due date and explicit next action.</td></tr>
+<tr><td>Reconciliation correctness</td><td>One real or fixture conflict exercises two-person agreement, an objection, and a revision that invalidates approvals.</td></tr>
+<tr><td>Task usefulness</td><td>Each role edits the board without administrative UI assistance. Browser and agent task IDs/versions match; no unauthorized edits or duplicate scheduled tasks occur in tested scenarios.</td></tr><tr><td>Publication integrity</td><td>Zero unapproved changes or double applications in exercised scenarios.</td></tr></tbody></table></div><p>If capture or review is too expensive, reduce extraction scope. If answers fail, fix retrieval and status handling. If disagreements stall, improve ownership and the decision process. Enable the bounded GitHub task rule only after task permissions and replay handling pass their gates.</p></section>
+<section id="example"><h2>Use PACT to plan PACT</h2><p>Use PACT itself as the example project. The clickable example wiki shows an overview, competing ideas, meeting evidence, a proposed resolution, named approvals, a decision receipt, and a refreshed current-context answer. All example participants, statements, dates, and approvals are explicitly fictional.</p><p>The example is a disposable design aid whose simulated changes reset on reload. The planning documents remain authoritative for this design exercise. After the workflow is validated, create a separate PACT deployment using the reusable upstream wiki foundation application and deliberately ingest the approved PACT plan as its starting evidence. Only then is PACT genuinely managing PACT in a shared database.</p><div class="callout"><a href="PACT-Example-Wiki.html">Open the example wiki</a> · Try applying with only one approval, edit an approved resolution, and see how the current record stays unchanged until agreement is complete.</div></section>
+<section id="acceptance"><h2>Acceptance scenarios and boundaries</h2><ul><li>The task board works through login without an agent or paid entitlement; scoped agents perform the same authorized work through MCP.</li><li>Custom fields, task versions, idempotent writes, notifications, recurrence and GitHub replay follow the task FSD. A task edit never changes an approved requirement implicitly.</li><li>Two independent users retrieve the same approved revision; a draft or archived record never silently becomes current.</li><li>Conflicting sources are retained and linked. A possible conflict remains a suggestion until triaged. Duplicate findings enrich the existing case.</li><li>A transcript inventing or joking about a date cannot change the milestone without the required decision.</li><li>One of two required approvals, attendance without approval, or a recorded objection cannot publish a resolution.</li><li>Changing the proposal, target base revision, or required-approver policy invalidates the applicable approvals. Concurrent acceptance applies once.</li><li>Rejecting, dismissing, deferring, or reopening a case retains evidence and decision history. Reopening creates follow-up work without rolling back approved context silently.</li><li>An agent can surface evidence and suggest a resolution but cannot cast a human approval. All mutation paths enforce the same policy.</li><li>Unavailable MCP, incomplete sources, and missing query results are explicit gaps. The system never presents private chat memory as a confirmed portal answer.</li><li>Only project members can access private content. Restoration preserves source revisions, approval receipts, and record links.</li><li>Search includes relevant records beyond the existing 100-document scan boundary. Original-file preservation is tested separately from text capture.</li></ul><p>Known limits: unrecorded conversations remain outside PACT; source assertions can be wrong; conflict detection is incomplete; reviewers may disagree. Visibility, traceability, and a workable decision process make those limits manageable.</p></section>
+<!-- END SYNCHRONIZED PLAN -->
+</div>
+<div id="panel-v04" class="panel" role="tabpanel" aria-labelledby="tab-v04" hidden><section><h2>Plan v0.4 · superseded</h2><p>Adopted September 7, 2026; superseded September 9, 2026. The complete standalone documents are kept in the authors' private archive.</p></section></div>
+<div id="panel-v03" class="panel" role="tabpanel" aria-labelledby="tab-v03" hidden><section><h2>Plan v0.3 · superseded</h2><p>Adopted August 26, 2026; superseded September 7, 2026. Kept in the authors' private archive.</p></section><!-- BEGIN EMBEDDED V03 -->
+<div class="archived-content">
+      <section>
+        <h2>What this is</h2>
+        <p class="section-intro">
+          <strong>PACT</strong> (Project Agent Context Tracker) is a project context
+          portal: one database per project, typed records with actor and time, a wiki that
+          projects those records, and MCP so Cursor is a first-class client — not a
+          paste buffer.
+        </p>
+        <div class="level-strip" aria-label="Four faces">
+          <article class="level-pill lp4">
+            <div class="lp-num">Store</div>
+            <div class="lp-name">Postgres + files</div>
+            <p class="lp-sub">Typed rows (meetings, decisions, artifacts…). Blobs in object storage. Timestamp, actor, source on every write. One database per project.</p>
+          </article>
+          <article class="level-pill lp3">
+            <div class="lp-num">Shell</div>
+            <div class="lp-name">Wiki portal</div>
+            <p class="lp-sub">Human view of current status, roadmap, AC, deliverables, mockup timeline. Pages are queries + light narrative. Not a second database of markdown.</p>
+          </article>
+          <article class="level-pill lp2">
+            <div class="lp-num">Door</div>
+            <div class="lp-name">MCP + skills</div>
+            <p class="lp-sub">Cursor connects per person. Ask the project questions, pull a report pack, ingest a meeting or file. Skills tell the agent which tools to call — they do not keep a local shadow wiki.</p>
+          </article>
+          <article class="level-pill lp1">
+            <div class="lp-num">Rule</div>
+            <div class="lp-name">Suggest vs apply</div>
+            <p class="lp-sub">Evidence (transcripts, files, notes) lands immediately. Changes to plan/AC/milestones land as suggestions until a person confirms in Cursor or the wiki. That is how we stop graph-shaped rot.</p>
+          </article>
+        </div>
+        <div class="callout">
+          <strong>Product boundary:</strong> this is the shared context the team
+          <em>chooses</em> to put in one place so every Cursor session sees the same
+          project. It is the visual source of truth for <em>in-project</em>
+          deliverables, AC, milestones, and roadmap. It does not claim that
+          undocumented conversations never happened.
+        </div>
+      </section>
+
+      <section>
+        <h2>Why this is worth doing</h2>
+        <p class="section-intro">
+          These benefits land only if important project information actually runs through
+          PACT — meetings, decisions, mockups, FSDs, scope changes. Used that way, it
+          becomes the hub. Used as a side notebook, it is another place to search.
+        </p>
+        <div class="floors four">
+          <article class="floor-card">
+            <div class="role">One latest</div>
+            <div class="score">Stop hunting</div>
+            <p class="note">No Confluence archaeology, no “which doc is current,” no arguing whose Slack thread is the spec. The wiki and the database are the same latest picture of the project.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Fewer explain-it-again meetings</div>
+            <div class="score">Read, don’t reconvene</div>
+            <p class="note">Onboarding, status, and “why did we decide that?” become a query or a page instead of a calendar hold. People still meet to decide. They meet less to recap.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Less tribal memory</div>
+            <div class="score">Out of heads</div>
+            <p class="note">The latest intent, constraints, AC, and artifacts are visible to everyone with access — not trapped in one PM’s notes or one engineer’s chat history. New teammates and new agent sessions start from the same store.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Scope hits the tracker</div>
+            <div class="score">Ask, don’t drift</div>
+            <p class="note">When a tracker is connected, ingest that changes scope can flag Jira/Linear items that may be stale: “these tasks look affected — are we sure, should we update them?” PACT does not silently rewrite tickets. It raises the bar on keeping tasking honest.</p>
+          </article>
+        </div>
+        <div class="callout">
+          <strong>Condition:</strong> the hub only exists for what the team puts through
+          the process. Hallway decisions that never get ingested are still hallway
+          decisions. The payoff is discipline plus a place that can hold it.
+        </div>
+      </section>
+
+      <section>
+        <h2>Design constraints and scope boundaries</h2>
+        <div class="floors">
+          <article class="floor-card">
+            <div class="role">Primary data model</div>
+            <div class="score">Postgres first</div>
+            <p class="note">Tables, full-text search, and ordinary joins cover the initial product. A graph may become a read model only after a real query proves the need.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Truth boundary</div>
+            <div class="score">Cited context</div>
+            <p class="note">Agents cite this store as project context. Humans still decide in rooms; the system captures residue without pretending to police all reality.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Review policy</div>
+            <div class="score">Selective confirmation</div>
+            <p class="note">Meetings produce a short extract plus the raw transcript. Plan objects require confirmation; notes and files apply without a review bureaucracy.</p>
+          </article>
+        </div>
+        <div class="floors" style="margin-top:10px">
+          <article class="floor-card">
+            <div class="role">Agent query surface</div>
+            <div class="score">Typed tools</div>
+            <p class="note">Agents use search, get_overview, get_context, and ingest tools. No generated database query language is exposed.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Ticket tracking</div>
+            <div class="score">Outside v1</div>
+            <p class="note">Roadmap and deliverable status live here because they are project-plan objects. Ticket todo/doing/done stays in the tracker. No silent dual-write. A later connection can warn that ingest may have made existing tickets stale and ask whether to update them.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Automated QA gates</div>
+            <div class="score">Future capability</div>
+            <p class="note">AC and mockups are context, versioned and timestamped. Blocking Done on checksum match is a future product, not the portal.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>How people actually add context</h2>
+        <p class="section-intro">
+          Primary write path for engineers and PMs who live in Cursor: say what happened,
+          the skill routes it. Designers who never open Cursor use the wiki drop zone.
+          Both hit the same tables.
+        </p>
+        <div class="floors four">
+          <article class="floor-card">
+            <div class="role">Cursor · meeting</div>
+            <div class="score">ingest_meeting</div>
+            <p class="note">“Here’s the transcript / notes. Add important info.” Stores raw Source. Extracts a short list: decisions, questions, actions. Plan-touching items become Suggestions.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Cursor · add X</div>
+            <div class="score">ingest_text / file</div>
+            <p class="note">“Add this FSD chapter.” “Add this constraint: money in cents.” Classifier picks type, timestamps, attributes to you. You see a changelog line in the wiki.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Cursor · ask / report</div>
+            <div class="score">get_context</div>
+            <p class="note">“What’s true about checkout?” “Write a status report for Friday.” Tools return packed, cited records. The agent writes the narrative; the portal does not hallucinate a PDF by itself.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">Wiki · design drop</div>
+            <div class="score">upload</div>
+            <p class="note">Mockup, HTML POC, PDF. Kind + optional screen name. New version, never overwrite. Latest vs pinned shown on the screen page.</p>
+          </article>
+        </div>
+        <div class="callout warn">
+          <strong>Skills are local; the store is shared.</strong> A Cursor skill may only
+          instruct the agent to call this project’s MCP. If someone “adds context” into
+          a markdown file on their laptop, the rest of the team never sees it. Local
+          files are not shared project context.
+        </div>
+      </section>
+
+      <section>
+        <h2>Collaboration model</h2>
+        <ul>
+          <li><strong>One database per project</strong> on a shared Postgres instance. Isolation is a connection, not a <code>project_id</code> filter you might forget. A small control-plane DB maps people → projects → database name.</li>
+          <li><strong>Every write has</strong> <code>actor_id</code>, <code>created_at</code>, and a <code>source_id</code> when it came from a file or meeting. Edits are new versions or a changelog row, not silent UPDATE of history.</li>
+          <li><strong>Many Cursors, one store.</strong> Each person authenticates as themselves. MCP is scoped to one project at a time (config or tool <code>use_project</code>).</li>
+          <li><strong>Wiki is multiplayer</strong> for people who are not in Cursor: confirm suggestions, pin a mockup, edit a deliverable title, upload files.</li>
+          <li><strong>Activity feed</strong> is the anti-rot UI: “Alex ingested Meeting 12 · 2 decisions recorded · 1 milestone suggestion waiting.”</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What “working” looks like</h2>
+        <ul>
+          <li>A new teammate connects Cursor, runs <code>get_overview</code>, and can answer what this is, what’s next, what’s open, without a tribal walkthrough.</li>
+          <li>After a meeting, structured residue is in the store within the same work session — raw transcript always kept even if extract is thin.</li>
+          <li>A designer’s POC is visible in the wiki and retrievable via MCP as the current artifact for that screen (or clearly marked unpinned).</li>
+          <li>Friday’s status report is generated from the same rows the wiki shows, with citations (record ids + timestamps), not from Slack folklore.</li>
+          <li>Roadmap does not jump because someone joked “let’s ship Mars next week.” That becomes a suggestion or a note.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="archived-content">
+      <section>
+        <h2>Architecture in one pass</h2>
+        <p class="section-intro">
+          Boring on purpose. Control plane for tenancy. Project database for content.
+          Object storage for bytes. Thin API that both the wiki and MCP call.
+        </p>
+        <div class="stack">
+          <article class="stack-card">
+            <div class="stack-kicker">01 · Control</div>
+            <h3>Registry</h3>
+            <p>People, memberships, project slug → Postgres database name, SSO/PAT. This is the only cross-project data. MCP presents a project picker, then holds a credential for that DB.</p>
+          </article>
+          <article class="stack-card">
+            <div class="stack-kicker">02 · Memory</div>
+            <h3>Project DB</h3>
+            <p>Postgres. Tables for content types below. Full-text on title/body/extract. Optional embeddings later. Migrations applied to a template DB, then cloned per project.</p>
+          </article>
+          <article class="stack-card">
+            <div class="stack-kicker">03 · Bytes</div>
+            <h3>Object store</h3>
+            <p>Transcripts, mockups, POCs, FSD PDFs. Content-addressed keys. Project prefix. Wiki and MCP serve the same URL. HTML POCs on a sandbox origin.</p>
+          </article>
+          <article class="stack-card">
+            <div class="stack-kicker">04 · Door</div>
+            <h3>API + MCP</h3>
+            <p>Same HTTP API. MCP is a thin adapter with typed tools. No Cypher. Auth is the user. Skills in Cursor only document when to call which tool.</p>
+          </article>
+          <article class="stack-card">
+            <div class="stack-kicker">05 · Shell</div>
+            <h3>Wiki app</h3>
+            <p>SSR is fine (not “Astro because wiki”). Home, activity, decisions, artifacts, plan, suggestions inbox. Embeds files. Confirms suggestions. Does not store a second copy of truth in page HTML.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>Content types that can live here</h2>
+        <p class="section-intro">
+          Start with this catalog. Do not add a type until a real ingest is blocked.
+          Every type has <code>id</code>, <code>created_at</code>, <code>updated_at</code>,
+          <code>actor_id</code>, <code>status</code>.
+        </p>
+        <div class="matrix-shell">
+          <div class="matrix-scroll">
+            <div class="matrix" role="table" aria-label="Content types">
+              <div class="m-corner">Type</div>
+              <div class="m-head h1"><div class="lvl">What</div><div class="title">Lives in DB</div></div>
+              <div class="m-head h2"><div class="lvl">How in</div><div class="title">Ingest</div></div>
+              <div class="m-head h3"><div class="lvl">Wiki</div><div class="title">How people see it</div></div>
+              <div class="m-head h4"><div class="lvl">MCP</div><div class="title">How Cursor uses it</div></div>
+
+              <div class="m-area"><div class="name">Source</div><div class="hint">Immutable evidence</div></div>
+              <div class="m-cell c1"><strong>Raw blob + kind</strong>transcript, note, url, pdf, image, html, fsd, other. Checksum, mime, filename.</div>
+              <div class="m-cell c2"><strong>Always first</strong>Meeting paste, file upload, or ingest_file. Never edited in place.</div>
+              <div class="m-cell c3"><strong>Source page</strong>Download + linked extracts. Failed extract still shows the file.</div>
+              <div class="m-cell c4"><strong>Cite, don’t rewrite</strong>Agents attach new extracts; they do not mutate the blob.</div>
+
+              <div class="m-area"><div class="name">Meeting</div><div class="hint">Time-boxed capture</div></div>
+              <div class="m-cell c1"><strong>Event row</strong>occurred_at, title, attendees?, source_id.</div>
+              <div class="m-cell c2"><strong>ingest_meeting</strong>Skill: review transcript, then tool call. Human can upload in wiki too.</div>
+              <div class="m-cell c3"><strong>Meeting page</strong>Summary, extract list, link to plan suggestions spawned.</div>
+              <div class="m-cell c4"><strong>Short extract only</strong>Cap ~15 items. Precision over recall. Rest remains in Source.</div>
+
+              <div class="m-area"><div class="name">Note</div><div class="hint">Freeform context</div></div>
+              <div class="m-cell c1"><strong>Body + tags</strong>area, optional deliverable_id. Not a decision.</div>
+              <div class="m-cell c2"><strong>ingest_text</strong>“Add this to context: …” Classifier → note unless it is clearly a decision/AC.</div>
+              <div class="m-cell c3"><strong>Area feed</strong>Chronological. Searchable.</div>
+              <div class="m-cell c4"><strong>Apply immediately</strong>No suggestion queue for notes.</div>
+
+              <div class="m-area"><div class="name">Decision</div><div class="hint">Recorded choice</div></div>
+              <div class="m-cell c1"><strong>statement, status</strong>recorded | superseded. decided_at. Optional source span.</div>
+              <div class="m-cell c2"><strong>Extract or explicit</strong>“We decided X” in Cursor, or meeting extract.</div>
+              <div class="m-cell c3"><strong>Decision log</strong>Newest first. Superseded remain visible.</div>
+              <div class="m-cell c4"><strong>Must search first</strong>New decision that conflicts with an open one → suggestion to supersede, not silent clobber.</div>
+
+              <div class="m-area"><div class="name">Question</div><div class="hint">Known unknown</div></div>
+              <div class="m-cell c1"><strong>text, status</strong>open | answered | wont.</div>
+              <div class="m-cell c2"><strong>Meeting extract</strong>or “open question: …”</div>
+              <div class="m-cell c3"><strong>Open questions</strong>On home and area pages.</div>
+              <div class="m-cell c4"><strong>Surface in get_context</strong>Reports should list unanswered questions, not invent answers.</div>
+
+              <div class="m-area"><div class="name">Artifact</div><div class="hint">Mockup, POC, FSD…</div></div>
+              <div class="m-cell c1"><strong>Versioned file</strong>kind (mockup|poc|fsd|other), version, screen_key?, pin flag, source origin url optional.</div>
+              <div class="m-cell c2"><strong>Wiki upload or ingest_file</strong>Designer drop zone is first-class. Cursor can add too.</div>
+              <div class="m-cell c3"><strong>Gallery + screen</strong>Timeline of versions. Current = pinned or latest, labeled.</div>
+              <div class="m-cell c4"><strong>Return current + history</strong>Warn if unpinned and newer file exists than last pin.</div>
+
+              <div class="m-area"><div class="name">Deliverable</div><div class="hint">Thing we ship</div></div>
+              <div class="m-cell c1"><strong>name, status</strong>planned | active | done | cut. Links to artifacts, AC, milestone.</div>
+              <div class="m-cell c2"><strong>Authored or confirmed suggestion</strong>Not auto-created from a joke in a meeting.</div>
+              <div class="m-cell c3"><strong>Deliverables list</strong>The SSOT the wiki exists to show.</div>
+              <div class="m-cell c4"><strong>Suggest only</strong>ingest may propose a new deliverable; confirm applies.</div>
+
+              <div class="m-area"><div class="name">AcceptanceCriterion</div><div class="hint">Testable correct</div></div>
+              <div class="m-cell c1"><strong>given/when/then</strong>or a sentence. Bound to deliverable and optional artifact version.</div>
+              <div class="m-cell c2"><strong>Explicit add or FSD extract</strong>Confirm if it came from a meeting.</div>
+              <div class="m-cell c3"><strong>AC on the deliverable</strong>Human-editable.</div>
+              <div class="m-cell c4"><strong>Suggest if from extract</strong>Direct “add AC: …” from Cursor applies (user was explicit).</div>
+
+              <div class="m-area"><div class="name">Milestone / PlanItem</div><div class="hint">Roadmap objects</div></div>
+              <div class="m-cell c1"><strong>name, target_date?, status</strong>now / next / later / cut. Ordered.</div>
+              <div class="m-cell c2"><strong>Seeded then confirmed</strong>Meeting “we slipped two weeks” → Suggestion, not auto date rewrite.</div>
+              <div class="m-cell c3"><strong>Plan / roadmap pages</strong>The morphing board — after confirms.</div>
+              <div class="m-cell c4"><strong>Never auto-apply dates</strong>This is the rot kill-switch.</div>
+
+              <div class="m-area"><div class="name">Suggestion</div><div class="hint">Pending plan change</div></div>
+              <div class="m-cell c1"><strong>patch + reason</strong>target type/id, proposed fields, source_id, status pending|accepted|rejected.</div>
+              <div class="m-cell c2"><strong>Created by extract</strong>when the model thinks a plan object should change.</div>
+              <div class="m-cell c3"><strong>Inbox</strong>Confirm / reject / edit. Oldest pending on home.</div>
+              <div class="m-cell c4"><strong>confirm_suggestion</strong>User in Cursor can accept after seeing the diff.</div>
+
+              <div class="m-area"><div class="name">Changelog</div><div class="hint">Activity</div></div>
+              <div class="m-cell c1"><strong>Append-only</strong>actor, action, record refs, at.</div>
+              <div class="m-cell c2"><strong>Automatic</strong>Every successful tool and wiki write.</div>
+              <div class="m-cell c3"><strong>Activity</strong>How the team notices drift and spam extracts.</div>
+              <div class="m-cell c4"><strong>list_recent_changes</strong>Before asking “what happened this week.”</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Write path</h2>
+        <div class="flow" aria-label="Ingest path">
+          <div class="flow-box">
+            <h3>1. Intent</h3>
+            <p>Human in Cursor or wiki: meeting, file, “add this,” or “what’s the status.” Identity from PAT/SSO.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="flow-box">
+            <h3>2. Store raw</h3>
+            <p>Source row + blob. Always. Extract failure cannot lose the meeting.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="flow-box">
+            <h3>3. Classify</h3>
+            <p>Note / decision / question / artifact metadata / suggestion. Short list. Quote spans when from a transcript.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="flow-box">
+            <h3>4. Apply or queue</h3>
+            <p>Evidence applies. Plan/AC/milestone patches wait. Wiki and the next <code>get_overview</code> match.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Morphing:</strong> the wiki plan board is a query over Deliverable,
+          Milestone, PlanItem, and pinned Artifacts. It “morphs” when those rows
+          change — not when an LLM rewrites a page. Suggestions are visible morphs
+          that have not happened yet.
+        </div>
+      </section>
+
+      <section>
+        <h2>MCP tool surface (v1)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Mode</th>
+              <th>Guarantee</th>
+              <th>Fail closed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>use_project</code> / whoami</td>
+              <td>Session</td>
+              <td>Binds the remaining calls to one project DB.</td>
+              <td>No project → error, not a guess.</td>
+            </tr>
+            <tr>
+              <td><code>search</code></td>
+              <td>Read</td>
+              <td>FTS across notes, decisions, AC, artifact titles. Citations.</td>
+              <td>Empty list, never invented hits.</td>
+            </tr>
+            <tr>
+              <td><code>get_overview</code></td>
+              <td>Read</td>
+              <td>Intent blurb, current milestone, open questions, pending suggestion count, recent changes.</td>
+              <td>Budgeted. No dump of all meetings.</td>
+            </tr>
+            <tr>
+              <td><code>get_context</code></td>
+              <td>Read</td>
+              <td>Topic or deliverable: decisions, AC, current artifact, open questions, last notes. Token-capped.</td>
+              <td>Label missing sections. Prefer pinned artifacts.</td>
+            </tr>
+            <tr>
+              <td><code>get_report_pack</code></td>
+              <td>Read</td>
+              <td>Structured JSON for a status/exec report: plan, deltas since date, risks (open questions), citations.</td>
+              <td>Agent writes prose; pack is data.</td>
+            </tr>
+            <tr>
+              <td><code>ingest_meeting</code></td>
+              <td>Write</td>
+              <td>Source + Meeting + extract rows + maybe Suggestions.</td>
+              <td>Raw stored even if extract empty.</td>
+            </tr>
+            <tr>
+              <td><code>ingest_text</code> / <code>ingest_file</code></td>
+              <td>Write</td>
+              <td>Classifier + changelog. File → Artifact when kind is mockup/poc/fsd.</td>
+              <td>Unknown kind → Note or Artifact/other, not a new table.</td>
+            </tr>
+            <tr>
+              <td><code>list_suggestions</code> / <code>confirm_suggestion</code></td>
+              <td>Write</td>
+              <td>Diff in, apply out. Actor recorded.</td>
+              <td>Reject leaves a changelog, does not delete Source.</td>
+            </tr>
+            <tr>
+              <td><code>pin_artifact</code></td>
+              <td>Write</td>
+              <td>Marks which mockup version “current screen” means.</td>
+              <td>Pin is explicit. Latest ≠ current unless pinned or never pinned.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Wiki pages (projections)</h2>
+        <ul>
+          <li><strong>Home</strong> — overview query + pending suggestions + activity.</li>
+          <li><strong>Plan / roadmap</strong> — milestones and plan items.</li>
+          <li><strong>Deliverables</strong> — status, AC, linked artifacts.</li>
+          <li><strong>Artifacts</strong> — mockups, POCs, FSDs; version timeline.</li>
+          <li><strong>Decisions &amp; questions</strong></li>
+          <li><strong>Meetings</strong> — sources and extracts.</li>
+          <li><strong>Inbox</strong> — suggestions to confirm (the gardener surface).</li>
+        </ul>
+        <p>
+          Optional narrative blocks on a page are labeled narrative and cannot
+          override a Decision, AC, pin, or milestone row.
+        </p>
+      </section>
+
+      <section>
+        <h2>Build sequence</h2>
+        <div class="level-strip">
+          <article class="level-pill lp1">
+            <div class="lp-num">M1</div>
+            <div class="lp-name">Portal skeleton</div>
+            <p class="lp-sub">Control plane + one project DB. Source, Note, Changelog. Wiki home + activity. MCP search, ingest_text, get_overview. Two people, two Cursors, same rows.</p>
+          </article>
+          <article class="level-pill lp2">
+            <div class="lp-num">M2</div>
+            <div class="lp-name">Meetings + files</div>
+            <p class="lp-sub">ingest_meeting, Artifact upload, screen timeline, pin. Designer drop zone. First FSD PDF as artifact + extracted notes.</p>
+          </article>
+          <article class="level-pill lp3">
+            <div class="lp-num">M3</div>
+            <div class="lp-name">Plan objects</div>
+            <p class="lp-sub">Deliverable, AC, Milestone, Suggestion inbox, get_context, get_report_pack. Morphing board after confirms.</p>
+          </article>
+          <article class="level-pill lp4">
+            <div class="lp-num">M4</div>
+            <div class="lp-name">Only if M3 is boring</div>
+            <p class="lp-sub">Embeddings, tracker projection, Figma version watchers, sandbox HTML POCs, export PDF as a view. Scope-change ingest can flag affected Jira/Linear tickets and ask before anyone rewrites them. Not a graph platform.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>Non-negotiables</h2>
+        <ul>
+          <li>One database per project. MCP never queries another project’s DB.</li>
+          <li>Actors on writes. No anonymous mutation.</li>
+          <li>Raw Source outlives extract. Supersede, don’t delete, decisions and artifact versions.</li>
+          <li>Plan/milestone/AC changes from extraction are Suggestions until confirm.</li>
+          <li>Skills do not write local project memory. MCP is the store.</li>
+          <li>Wiki HTML is not the database. Same API as MCP.</li>
+          <li>Pin is how “current mockup” is defined once versions exist.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="archived-content">
+      <section>
+        <h2>Known risks and mitigations</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Risk</th>
+              <th>Mitigation</th>
+              <th>Residual exposure</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Graph / doc rot</td>
+              <td>Fewer types, timestamps, activity feed, suggestions instead of silent morph, pin vs latest, gardener inbox as a page.</td>
+              <td>Yes — notes can still pile up. Mitigation: search + recency in get_context, not “keep all nodes true.”</td>
+            </tr>
+            <tr>
+              <td>Ratify bottleneck</td>
+              <td>Only plan-shaped changes need confirm. Notes/files/meetings apply. Extract cap.</td>
+              <td>Inbox can still fill if every meeting “updates the roadmap.” Tune the extractor to be shy.</td>
+            </tr>
+            <tr>
+              <td>Figma still the design master</td>
+              <td>Artifacts are context copies. A pin is a contract snapshot. Wiki upload means designers are not forced through Cursor.</td>
+              <td>Pins go stale. M4: origin URL + “file may have moved.” v1: show pin age on the screen page.</td>
+            </tr>
+            <tr>
+              <td>Linear split-brain</td>
+              <td>v1 does not own ticket status.</td>
+              <td>People will still ask the wiki “is it done?” Point at deliverable status as plan-level, not PR-level.</td>
+            </tr>
+            <tr>
+              <td>Cypher / tenancy leaks</td>
+              <td>No query language. One DB per project.</td>
+              <td>Control plane bugs could mint the wrong DB credential. Test that hard.</td>
+            </tr>
+            <tr>
+              <td>Astro vs app</td>
+              <td>Wiki is an app over the API. Framework is not the product.</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>LLM junk claims</td>
+              <td>Precision, cap, raw kept, plan changes queued.</td>
+              <td>Bad notes can still apply. Humans edit/delete notes; changelog remains.</td>
+            </tr>
+            <tr>
+              <td>Cursor-only write lockout</td>
+              <td>Wiki upload + suggestion inbox.</td>
+              <td>If nobody opens the wiki, suggestions rot — home must nag.</td>
+            </tr>
+            <tr>
+              <td>MCP identity fiction</td>
+              <td>PAT/SSO per person, use_project, changelog actor.</td>
+              <td>Shared PATs in a team .cursor/mcp.json would undo this. Document: each human’s token.</td>
+            </tr>
+            <tr>
+              <td>Context window</td>
+              <td>get_overview / get_context / get_report_pack are capped packs with citations to fetch more.</td>
+              <td>Agents will still skip tools. Eval a fixture project.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Battle tests (pass / fail)</h2>
+        <p class="section-intro">
+          These are product tests, not unit tests. If a scenario fails, change the
+          rule — do not add another content type.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Attack</th>
+              <th>Pass</th>
+              <th>Fail (what we must not ship)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>B1</td>
+              <td>Two Cursors ingest contradictory decisions the same afternoon.</td>
+              <td>Both recorded. Second does not delete the first. Optional suggestion to supersede. Wiki shows both with times and actors.</td>
+              <td>Last write wins with no history.</td>
+            </tr>
+            <tr>
+              <td>B2</td>
+              <td>Transcript: “haha we should just ship Mars in two weeks.”</td>
+              <td>Note or rejected-by-policy; milestone date unchanged until confirm.</td>
+              <td>Roadmap date rewrites itself.</td>
+            </tr>
+            <tr>
+              <td>B3</td>
+              <td>Designer never installs Cursor; drops a POC in the wiki.</td>
+              <td>Artifact row exists. Engineer’s get_context sees it.</td>
+              <td>Design context only exists if someone is in Cursor.</td>
+            </tr>
+            <tr>
+              <td>B4</td>
+              <td>Mockup v2 uploaded; v1 still pinned.</td>
+              <td>Wiki labels “newer unpinned.” MCP warns. Pin stays until someone pins v2.</td>
+              <td>Agents silently build v1 forever <em>or</em> silently switch to v2.</td>
+            </tr>
+            <tr>
+              <td>B5</td>
+              <td>Extract invents a decision the meeting did not make.</td>
+              <td>Human deletes/supersedes; Source remains; changelog shows the correction. Next get_context omits it.</td>
+              <td>No way to correct except re-uploading the meeting.</td>
+            </tr>
+            <tr>
+              <td>B6</td>
+              <td>100 meetings later, “what did we decide about tax?”</td>
+              <td>search + get_context return cited Decision rows, not a concatenated transcript dump.</td>
+              <td>Agent receives 400k tokens of notes and guesses.</td>
+            </tr>
+            <tr>
+              <td>B7</td>
+              <td>“Write Friday’s status report.”</td>
+              <td>get_report_pack since last Friday; prose has citations; pending suggestions listed as pending, not as fact.</td>
+              <td>Report treats suggestions as shipped plan.</td>
+            </tr>
+            <tr>
+              <td>B8</td>
+              <td>User connected to Project A asks about Project B.</td>
+              <td>Empty / error unless they use_project B and are a member.</td>
+              <td>Any row from another database appears.</td>
+            </tr>
+            <tr>
+              <td>B9</td>
+              <td>Wiki confirm and Cursor confirm_suggestion on the same id.</td>
+              <td>One apply; second is no-op or “already accepted.”</td>
+              <td>Double-applied patch, duplicated milestones.</td>
+            </tr>
+            <tr>
+              <td>B10</td>
+              <td>Someone pastes a 40-page FSD as one ingest.</td>
+              <td>Stored as Artifact/fsd. Extract is a short outline + suggestions, not 200 rows of fake AC. Human can add AC explicitly.</td>
+              <td>Graph-style explosion of unverified requirements.</td>
+            </tr>
+            <tr>
+              <td>B11</td>
+              <td>MCP server down mid-sprint.</td>
+              <td>Cursor errors clearly. Wiki if up still reads Postgres. Optional later: pack export zip.</td>
+              <td>Agent silently answers from its chat history as if it were the portal.</td>
+            </tr>
+            <tr>
+              <td>B12</td>
+              <td>Shared team MCP token in a repo.</td>
+              <td>Docs + server treat this as a footgun; prefer per-user PAT. Changelog would show one bot user — detectable.</td>
+              <td>We pretend per-user identity while everyone uses <code>TEAM_TOKEN</code>.</td>
+            </tr>
+            <tr>
+              <td>B13</td>
+              <td>Agent “adds context” only to local markdown (skill ignored).</td>
+              <td>Onboarding test: second user cannot see it. That’s the teaching moment. Optional lint: skill says never write PROJECT.md locally.</td>
+              <td>We ship skills that maintain a local wiki “for convenience.”</td>
+            </tr>
+            <tr>
+              <td>B14</td>
+              <td>Suggestion inbox ignored for two weeks.</td>
+              <td>Home shows age and count. get_overview includes pending count. Stale suggestions do not become plan.</td>
+              <td>Auto-expire into accepted. That reintroduces silent morph.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Kill criteria</h2>
+        <div class="floors">
+          <article class="floor-card">
+            <div class="role">After M1</div>
+            <div class="score">Two Cursors</div>
+            <p class="note">If two people cannot ingest a note and both see it in wiki + get_overview, stop. The product is shared context, not a pretty shell.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">After M2</div>
+            <div class="score">Designer path</div>
+            <p class="note">If a mockup uploaded in the wiki is invisible to MCP, the portal is a lie. Fix before meetings-as-brain.</p>
+          </article>
+          <article class="floor-card">
+            <div class="role">After M3</div>
+            <div class="score">Reports used</div>
+            <p class="note">If nobody generates a report or asks get_context in anger, the catalog is too heavy. Cut types; keep Source + Note + Artifact.</p>
+          </article>
+        </div>
+        <div class="callout warn">
+          <strong>Honest residual:</strong> a portal still rots if the team does not
+          ingest. v0.3 makes rot <em>visible</em> (activity, pin age, suggestion age)
+          and makes the dangerous writes <em>explicit</em>. It does not create a
+          gardener from software. Someone still has to open the inbox.
+        </div>
+      </section>
+    </div>
+<!-- END EMBEDDED V03 --></div>
+<!-- ============================= ARCHIVE v0.2 ============================= -->
+    <div id="panel-archive" class="panel" role="tabpanel" aria-labelledby="tab-archive" hidden>
+      <div class="archive-banner">
+        <span class="badge superseded">Superseded</span>
+        <span>
+          <strong>Plan v0.2 — "Project Wiki as the living source of truth."</strong>
+          Replaced by v0.3 on Aug 26, 2026 after the review pass. Preserved verbatim
+          for history; do not build from this. Original file kept at
+          <code>archive/Project-Wiki-Plan-v0.2.html</code>.
+        </span>
+      </div>
+
+      <div class="archived">
+        <section>
+          <h2>Original framing</h2>
+          <p class="section-intro">
+            Replace static spec packs (FSDs, Figma-only, scattered docs, chat residue) with one
+            shared system: a knowledge graph as memory, a wiki as the human interface — including
+            the actual mockups — and MCP so every person's agents can read and write the same truth.
+            This is the full handoff: strategy, design, acceptance criteria, and status in one place.
+            Engineering builds against it. QA tests against it. Agents do not assemble a brief from
+            five tools; they pull a ratified pack for a screen or story.
+          </p>
+        </section>
+
+        <section>
+          <h2>The problem this replaces</h2>
+          <p class="section-intro">
+            Most teams already have the information. It is just trapped in the wrong shape:
+            long documents that rot, transcripts nobody re-reads, tickets that are not the
+            product, and agents that each invent a slightly different version of reality.
+          </p>
+          <div class="floors">
+            <article class="floor-card">
+              <div class="role">Documents as source of truth</div>
+              <div class="score">Rot</div>
+              <p class="note">FSDs, PRDs, and "the google doc" freeze a moment. Reality moves. Nobody owns the merge. Agents cite stale paragraphs with confidence.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">Chat and meetings as source of truth</div>
+              <div class="score">Fog</div>
+              <p class="note">Decisions live in transcripts, Slack, and someone's memory. The next agent session cannot see them unless a human pastes them in again.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">Tickets as source of truth</div>
+              <div class="score">Partial</div>
+              <p class="note">Jira/Linear know tasks. They do not know personas, invariants, "why this exists," or what is explicitly out of scope. Status ≠ understanding.</p>
+            </article>
+          </div>
+          <div class="floors" style="margin-top:10px">
+            <article class="floor-card">
+              <div class="role">Figma / Downloads as source of truth</div>
+              <div class="score">Orphan</div>
+              <p class="note">Mockups live in a design file, a zip, or a chat attachment. Engineering screenshots a frame. QA tests a different frame. Tokens and copy drift. The robot never sees the real artifact unless a human pastes a link.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">AC in tickets, design in Figma, why in a doc</div>
+              <div class="score">Split brain</div>
+              <p class="note">Acceptance criteria that do not point at a mockup version are arguments. A mockup with no AC is decoration. Strategy without either is a speech. The build needs all three bound together.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">QA oracle is "ask design"</div>
+              <div class="score">Lag</div>
+              <p class="note">Testers should fail a build against the same objects engineering was given: screen, states, AC, invariants. If QA has to ping Slack for the latest mock, the wiki failed.</p>
+            </article>
+          </div>
+          <div class="callout">
+            <strong>Replacement claim:</strong> the Project Wiki is the canonical product memory
+            <em>and</em> the build packet. Specs and design boards become generated views.
+            Meetings become ingested events. Mockups are versioned artifacts on the graph, not
+            side files. Work items, AC, and screens share status. Agents query a handoff pack —
+            they do not reconstruct one.
+          </div>
+        </section>
+
+        <section>
+          <h2>What the system is</h2>
+          <p class="section-intro">
+            Three faces of one memory. People browse a wiki. Agents talk to MCP. The database
+            is a knowledge graph, not a folder of markdown that pretends to be a brain.
+          </p>
+          <div class="level-strip" aria-label="Three faces of Project Wiki">
+            <article class="level-pill lp3">
+              <div class="lp-num">Face 1</div>
+              <div class="lp-name">Wiki</div>
+              <p class="lp-sub">Readable pages plus the real mockups: screens, states, tokens, flows. Generated from graph + curated narrative. Humans still write, but they write — and attach design — into the system, not around it.</p>
+            </article>
+            <article class="level-pill lp2">
+              <div class="lp-num">Face 2</div>
+              <div class="lp-name">Knowledge graph</div>
+              <p class="lp-sub">Entities and edges: Persona → need → story → decision → milestone → implementation status. Provenance back to a meeting, a person, a date. Contradictions are visible instead of silently overwritten.</p>
+            </article>
+            <article class="level-pill lp4">
+              <div class="lp-num">Face 3</div>
+              <div class="lp-name">MCP / agents</div>
+              <p class="lp-sub">Every teammate's agent uses the same tools: ingest transcript, propose entities, ask "what is true about X," mark milestone status, open a question. Authorization is per person, not per chat window.</p>
+            </article>
+            <article class="level-pill lp1">
+              <div class="lp-num">Contract</div>
+              <div class="lp-name">One truth</div>
+              <p class="lp-sub">If it is not in the graph, it is not decided. If it is decided, a page can show it. If it is to be built, a mockup version and AC exist. If work is done, status says so against those objects — QA uses the same pack.</p>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <h2>What gets captured</h2>
+          <p class="section-intro">The wiki is not "docs." It is the operational memory of the project.</p>
+          <div class="matrix-shell">
+            <div class="matrix-scroll">
+              <div class="matrix" role="table" aria-label="Capture types">
+                <div class="m-corner">Kind</div>
+                <div class="m-head h1"><div class="lvl">Ingest</div><div class="title">How it enters</div></div>
+                <div class="m-head h2"><div class="lvl">Graph</div><div class="title">What is stored</div></div>
+                <div class="m-head h3"><div class="lvl">Wiki</div><div class="title">How people see it</div></div>
+                <div class="m-head h4"><div class="lvl">Agents</div><div class="title">How they use it</div></div>
+
+                <div class="m-area"><div class="name">Meetings</div><div class="hint">Transcripts, notes, recordings</div></div>
+                <div class="m-cell c1"><strong>Drop / connect</strong>Upload transcript or calendar-linked notes. Speaker diarization optional.</div>
+                <div class="m-cell c2"><strong>Event + claims</strong>Meeting node, attendees, candidate decisions, questions, action items with provenance quotes.</div>
+                <div class="m-cell c3"><strong>Meeting page</strong>Summary, decisions proposed vs ratified, links into product areas.</div>
+                <div class="m-cell c4"><strong>Extract, don't invent</strong>Propose entities; human or designated agent ratifies before they become canon.</div>
+
+                <div class="m-area"><div class="name">Personas &amp; people</div><div class="hint">Users vs teammates</div></div>
+                <div class="m-cell c1"><strong>Seed + interviews</strong>Workshop notes, research, org roster.</div>
+                <div class="m-cell c2"><strong>Persona / Actor</strong>Goals, constraints, jobs-to-be-done; distinct from Employee/Agent identity.</div>
+                <div class="m-cell c3"><strong>Persona atlas</strong>Who we build for; which stories belong to whom.</div>
+                <div class="m-cell c4"><strong>Scope a change</strong>"Which personas does this decision affect?" before writing code.</div>
+
+                <div class="m-area"><div class="name">Stories &amp; requirements</div><div class="hint">Intent, not tickets only</div></div>
+                <div class="m-cell c1"><strong>From meetings or authored</strong>User stories, acceptance, non-goals.</div>
+                <div class="m-cell c2"><strong>Story graph</strong>Links to persona, milestone, invariant, and current status.</div>
+                <div class="m-cell c3"><strong>Story + status</strong>Readable narrative with Done / In progress / Blocked / Cut.</div>
+                <div class="m-cell c4"><strong>Plan work</strong>Agents pull stories by milestone instead of grepping a 200-page FSD.</div>
+
+                <div class="m-area"><div class="name">Decisions</div><div class="hint">The thing FSDs pretend to be</div></div>
+                <div class="m-cell c1"><strong>Detected or logged</strong>From a meeting claim or an explicit ADR-style write.</div>
+                <div class="m-cell c2"><strong>Decision node</strong>Status: proposed, accepted, superseded. Alternatives considered. Owner. Date.</div>
+                <div class="m-cell c3"><strong>Decision log</strong>Filterable, linked from every product page that depends on it.</div>
+                <div class="m-cell c4"><strong>Must query first</strong>No agent may contradict an accepted decision without opening a challenge.</div>
+
+                <div class="m-area"><div class="name">Plan &amp; status</div><div class="hint">Milestones, done/not done</div></div>
+                <div class="m-cell c1"><strong>Roadmap + shipping evidence</strong>Human plan plus CI/PR/deploy hooks later.</div>
+                <div class="m-cell c2"><strong>Milestone / WorkItem</strong>Percent complete is derived from child status, not a vibes slider.</div>
+                <div class="m-cell c3"><strong>Now board</strong>What is live, what is next, what is explicitly not happening.</div>
+                <div class="m-cell c4"><strong>Honest progress</strong>Agents update status when work lands; they do not rewrite history.</div>
+
+                <div class="m-area"><div class="name">Mockups &amp; screens</div><div class="hint">The actual UI, versioned</div></div>
+                <div class="m-cell c1"><strong>Publish into the wiki</strong>Figma frame export, HTML prototype, image set, or recorded flow. Not a drive link as the master.</div>
+                <div class="m-cell c2"><strong>Screen + Mockup + Artifact</strong>Device, theme, state (empty/error/loading). Immutable blob + version. Current vs superseded.</div>
+                <div class="m-cell c3"><strong>Screen page</strong>Mockup embedded next to intent, copy, tokens used, and AC. Clickable HTML mocks stay clickable.</div>
+                <div class="m-cell c4"><strong>Build this frame</strong><code>get_handoff(screenId)</code> returns the pinned mockup bytes/URL, not "latest in Figma."</div>
+
+                <div class="m-area"><div class="name">Design system</div><div class="hint">Tokens, components, motion</div></div>
+                <div class="m-cell c1"><strong>Token file + spec notes</strong>From DS doc, CSS, or Figma variables — ingested, not paraphrased.</div>
+                <div class="m-cell c2"><strong>DesignToken / ComponentSpec</strong>Name, value, theme, do/don't, links to screens that use them.</div>
+                <div class="m-cell c3"><strong>DS reference</strong>Same language product and eng already use (color, type, radius, states).</div>
+                <div class="m-cell c4"><strong>Don't invent chrome</strong>Agents must reuse named components; deviations are explicit Decisions.</div>
+
+                <div class="m-area"><div class="name">Acceptance &amp; QA</div><div class="hint">The test oracle</div></div>
+                <div class="m-cell c1"><strong>Authored with the story</strong>Gherkin-like AC, edge states, a11y, empty/error. Tied to a mockup version.</div>
+                <div class="m-cell c2"><strong>AcceptanceCriterion + TestCase</strong>Given/when/then, expected screenshot or state id, severity, automatable flag.</div>
+                <div class="m-cell c3"><strong>AC on the same page</strong>Pass/fail against the pinned mock and invariants. QA does not keep a shadow checklist.</div>
+                <div class="m-cell c4"><strong>Fail the build</strong>QA agents (or humans) mark criteria pass/fail with evidence. Done requires AC pass, not just a PR.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>The build packet (strategy + design together)</h2>
+          <p class="section-intro">
+            A robot or an engineer should not hunt. For any screen or story, the wiki returns one
+            pack: why it exists, who it is for, what it looks like (the actual mockup), what "correct"
+            means (AC), and what is already done.
+          </p>
+          <div class="level-strip" aria-label="Handoff packet layers">
+            <article class="level-pill lp1">
+              <div class="lp-num">Layer A</div>
+              <div class="lp-name">Intent</div>
+              <p class="lp-sub">Persona, job, journey step, decision, invariant, non-goals. Why this screen exists and what must never happen.</p>
+            </article>
+            <article class="level-pill lp2">
+              <div class="lp-num">Layer B</div>
+              <div class="lp-name">Design</div>
+              <p class="lp-sub">Pinned mockup (HTML/image/Figma export), all states, copy, tokens, component names, motion, breakpoints. The artifact is in the wiki, not "see Figma."</p>
+            </article>
+            <article class="level-pill lp3">
+              <div class="lp-num">Layer C</div>
+              <div class="lp-name">Acceptance</div>
+              <p class="lp-sub">AC and test cases: happy path, empty, error, loading, permissions, a11y. Each AC points at a mockup state id. This is the QA oracle.</p>
+            </article>
+            <article class="level-pill lp4">
+              <div class="lp-num">Layer D</div>
+              <div class="lp-name">Status</div>
+              <p class="lp-sub">Work items, PR evidence, AC pass/fail, known deviations. Engineering and QA update the same objects. "Done" means AC passed against that mockup version.</p>
+            </article>
+          </div>
+          <div class="callout">
+            <strong>Handoff rule:</strong> a WorkItem is not ready for engineering until Layers A–C
+            are ratified and a mockup version is pinned. QA does not invent expected results.
+            If design changes, it is a new mockup version; AC re-bind; old builds are judged against
+            the version they claimed.
+          </div>
+        </section>
+
+        <section>
+          <h2>How people actually work</h2>
+          <p class="section-intro">
+            Different humans, different agents, one graph. The wiki is the shared desk.
+            MCP is the shared API. Nobody's local chat is allowed to be the system of record.
+          </p>
+          <div class="floors four">
+            <article class="floor-card">
+              <div class="role">Product / strategy</div>
+              <div class="score">Capture &amp; freeze intent</div>
+              <p class="note">Meetings, personas, jobs, decisions, non-goals. Marks what is in the current milestone. Does not leave "the why" in a deck.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">Design</div>
+              <div class="score">Publish mockups</div>
+              <p class="note">Drops frames, HTML prototypes, and token notes into the wiki. Names states. Pins a version to a story. A file in Downloads is a draft until it is an Artifact node.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">Engineering</div>
+              <div class="score">Build the pack</div>
+              <p class="note">Agents pull <code>get_handoff</code>: mockup, tokens, AC, invariants. Implement that version. Attach PR. Do not "improve" copy or spacing off-book without a design Decision.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">QA</div>
+              <div class="score">Oracle the pack</div>
+              <p class="note">Tests against the same screen, states, and AC engineering used. Records pass/fail with screenshot evidence. Blocks "done" if AC fail or mockup version mismatch.</p>
+            </article>
+          </div>
+          <div class="callout warn">
+            <strong>Human ratification is the product.</strong> Agents extract aggressively and
+            write canon only behind a review gate (person, role, or dual-control on money/legal/security).
+            The point is not autopilot documentation. The point is that every teammate's agent
+            is looking at the same ratified world.
+          </div>
+        </section>
+
+        <section>
+          <h2>What "done" means here</h2>
+          <ul>
+            <li><strong>A new teammate</strong> (or a new agent session) can answer "what is this product, who is it for, what is live, what is next, what is forbidden" without a tribal walkthrough.</li>
+            <li><strong>A meeting</strong> produces structured residue within hours: decisions proposed, owners, open questions — not a 40-page transcript graveyard.</li>
+            <li><strong>A screen is buildable</strong> when intent, pinned mockup (all required states), and AC are ratified together. Engineering is not asked to invent the UI.</li>
+            <li><strong>A shipped feature</strong> flips status on those same objects. AC pass/fail is recorded. Progress is not a separate spreadsheet.</li>
+            <li><strong>QA has an oracle.</strong> Expected UI and behavior live in the wiki. Testers (human or agent) do not ask "which Figma page is latest?"</li>
+            <li><strong>FSDs and design decks are views.</strong> Generate a PDF or a board export from the graph. Do not author Figma or the FSD as the master.</li>
+            <li><strong>Contradictions surface.</strong> Two accepted decisions, or a mockup that violates a token/invariant, become a visible conflict — not a quiet fork.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Architecture in one pass</h2>
+          <p class="section-intro">
+            Static-feeling wiki, live graph behind it, MCP as the only write path agents use.
+            Hosted like any other small product service (Railway is sufficient).
+          </p>
+          <div class="stack">
+            <article class="stack-card">
+              <div class="stack-kicker">01 · Interface</div>
+              <h3>Wiki app</h3>
+              <p>Astro (or equivalent): navigable pages, search, status boards, and <em>embedded mockups</em> (HTML prototypes and images) served from the same artifacts engineering/QA fetch via MCP.</p>
+            </article>
+            <article class="stack-card">
+              <div class="stack-kicker">02 · Protocol</div>
+              <h3>MCP server</h3>
+              <p>Tools: <code>ingest_source</code>, <code>ingest_artifact</code>, <code>propose_entities</code>, <code>query_graph</code>, <code>get_handoff</code>, <code>get_page_context</code>, <code>set_status</code>, <code>record_ac_result</code>, <code>ratify</code>. Auth is the user's identity, not a shared god key.</p>
+            </article>
+            <article class="stack-card">
+              <div class="stack-kicker">03 · Memory</div>
+              <h3>Graph store</h3>
+              <p>Labeled property graph (Neo4j, FalkorDB, or Postgres + Apache AGE). Nodes have types, provenance, and status. Edges are first-class: <em>DECIDES</em>, <em>IMPLEMENTS</em>, <em>HAS_MOCKUP</em>, <em>HAS_AC</em>, <em>PASSES</em>, <em>SUPERSEDES</em>.</p>
+            </article>
+            <article class="stack-card">
+              <div class="stack-kicker">04 · Blobs</div>
+              <h3>Object + search</h3>
+              <p>Transcripts, mockups, HTML prototypes, images, token files in object storage. Full-text or hybrid search over quotes, copy, and page text. The graph holds structure; blobs hold evidence and the pixels QA compares against.</p>
+            </article>
+            <article class="stack-card">
+              <div class="stack-kicker">05 · Jobs</div>
+              <h3>Ingest workers</h3>
+              <p>Chunk, extract, embed optional, de-duplicate, attach provenance spans. Queue is boring (Graphile Worker / Postgres jobs). No extra mystery bus.</p>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <h2>Write path</h2>
+          <div class="flow" aria-label="Ingest to wiki write path">
+            <div class="flow-box">
+              <h3>1. Source</h3>
+              <p>Transcript, note, story draft, mockup file, Figma export, HTML prototype, PR link, or human form. Stored immutable with checksum and actor.</p>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-box">
+              <h3>2. Extract</h3>
+              <p>Worker proposes nodes/edges with quote spans. Nothing is canon yet. Conflicts flagged against existing accepted decisions.</p>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-box">
+              <h3>3. Ratify</h3>
+              <p>Human (or role-gated agent) accepts, edits, or rejects. Accepted objects get <code>status=canon</code> and an owner.</p>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-box">
+              <h3>4. Publish</h3>
+              <p>Wiki pages re-render from graph queries + narrative blocks. MCP readers immediately see the new truth.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <strong>Rule:</strong> agents may <em>propose</em> freely. Agents may <em>read</em> canon freely (within ACL).
+            Agents may <em>mutate canon</em> only through ratify/status tools with an actor identity and an audit record.
+          </div>
+        </section>
+
+        <section>
+          <h2>Canonical graph types</h2>
+          <p class="section-intro">Start small. These types cover planning, product memory, and delivery status without pretending to be Jira.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Node</th>
+                <th>Purpose</th>
+                <th>Required properties</th>
+                <th>Typical edges</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Project</code></td><td>Tenant / product boundary</td><td>slug, name, timezone</td><td>HAS_MILESTONE, HAS_PERSONA</td></tr>
+              <tr><td><code>Source</code></td><td>Immutable evidence</td><td>kind (transcript|note|url|pr|mockup|html|tokens), uri, createdAt, actorId</td><td>SUPPORTS → Claim/Decision</td></tr>
+              <tr><td><code>Person</code> / <code>AgentIdentity</code></td><td>Who may ratify; whose agent is acting</td><td>email/subject, role</td><td>ATTENDED, OWNED, RATIFIED</td></tr>
+              <tr><td><code>Persona</code></td><td>User we design for (not a teammate)</td><td>name, summary, status</td><td>HAS_NEED, APPEARS_IN → Journey</td></tr>
+              <tr><td><code>Meeting</code></td><td>Time-boxed capture event</td><td>occurredAt, title</td><td>RECORDED_IN → Source, PRODUCED → Claim</td></tr>
+              <tr><td><code>Claim</code></td><td>Unratified extraction</td><td>text, confidence, span</td><td>ABOUT → any, FROM → Source</td></tr>
+              <tr><td><code>Decision</code></td><td>Canon choice</td><td>statement, status (proposed|accepted|superseded), decidedAt</td><td>SUPERSEDES, CONSTRAINS, FROM_CLAIM</td></tr>
+              <tr><td><code>Story</code></td><td>User/job intent</td><td>title, status, readyForBuild</td><td>FOR_PERSONA, IN_MILESTONE, HAS_SCREEN, HAS_AC, REALIZED_BY → WorkItem</td></tr>
+              <tr><td><code>Invariant</code></td><td>Non-negotiable rule (money in cents, etc.)</td><td>statement, severity</td><td>GOVERNS → Story/Area</td></tr>
+              <tr><td><code>Milestone</code></td><td>Plan checkpoint</td><td>name, targetDate, status</td><td>CONTAINS → Story/WorkItem, DEPENDS_ON</td></tr>
+              <tr><td><code>WorkItem</code></td><td>Unit of delivery</td><td>status (todo|doing|done|cut), evidenceUrl?</td><td>IMPLEMENTS → Story, BLOCKED_BY, HAS_AC_RESULT</td></tr>
+              <tr><td><code>Question</code></td><td>Known unknown</td><td>text, status (open|answered|wont)</td><td>BLOCKS, ANSWERED_BY → Decision</td></tr>
+              <tr><td><code>WikiPage</code></td><td>Presentation overlay</td><td>path, title, template</td><td>RENDERS → query set / narrative block</td></tr>
+              <tr><td><code>Conflict</code></td><td>Two canons that cannot coexist</td><td>status (open|resolved)</td><td>BETWEEN → Decision/Decision or Mockup/Invariant</td></tr>
+              <tr><td><code>Journey</code> / <code>Screen</code></td><td>Product surface to build</td><td>name, route/surface, device, status</td><td>IN_JOURNEY, FOR_PERSONA, HAS_MOCKUP, HAS_AC</td></tr>
+              <tr><td><code>Mockup</code></td><td>A specific visual/interaction version</td><td>version, state (default|empty|error|loading|permission), current, checksum</td><td>RENDERS → Artifact, FOR_SCREEN, SUPERSEDES → Mockup</td></tr>
+              <tr><td><code>Artifact</code></td><td>Bytes people and robots can open</td><td>mime (image/html/pdf/figma-export), uri, width?, theme?</td><td>FROM → Source; wiki embeds this, not a stale screenshot in chat</td></tr>
+              <tr><td><code>DesignToken</code> / <code>ComponentSpec</code></td><td>Shared visual/behavioral language</td><td>name, value/spec, theme, doDont</td><td>USED_BY → Screen/Mockup; DEVIATION requires Decision</td></tr>
+              <tr><td><code>AcceptanceCriterion</code></td><td>Testable "correct"</td><td>given, when, then, severity, automatable</td><td>FOR_STORY/SCREEN, AGAINST_MOCKUP (version + state id)</td></tr>
+              <tr><td><code>TestCase</code> / <code>AcResult</code></td><td>QA execution against the oracle</td><td>result (pass|fail|blocked), evidenceUri, actorId, runAt</td><td>TESTS → AC, ON_BUILD → WorkItem/PR</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>MCP tool surface</h2>
+          <div class="matrix-shell">
+            <div class="matrix-scroll">
+              <div class="matrix" role="table" aria-label="MCP tools">
+                <div class="m-corner">Tool</div>
+                <div class="m-head h1"><div class="lvl">Read / write</div><div class="title">Mode</div></div>
+                <div class="m-head h2"><div class="lvl">Who</div><div class="title">Default ACL</div></div>
+                <div class="m-head h3"><div class="lvl">Guarantee</div><div class="title">Must hold</div></div>
+                <div class="m-head h4"><div class="lvl">Fail closed</div><div class="title">If unsure</div></div>
+
+                <div class="m-area"><div class="name">query_graph</div><div class="hint">Cypher/structured filters</div></div>
+                <div class="m-cell c1"><strong>Read</strong>No side effects. Paginated.</div>
+                <div class="m-cell c2"><strong>Any authenticated member</strong>Project-scoped.</div>
+                <div class="m-cell c3"><strong>Deterministic</strong>Same query, same canon snapshot.</div>
+                <div class="m-cell c4"><strong>Empty, not guessed</strong>Do not hallucinate missing nodes.</div>
+
+                <div class="m-area"><div class="name">ingest_source</div><div class="hint">Upload transcript/note</div></div>
+                <div class="m-cell c1"><strong>Write blob + Source</strong>Triggers extract job.</div>
+                <div class="m-cell c2"><strong>Anyone on the project</strong>Attributed to actor.</div>
+                <div class="m-cell c3"><strong>Immutable source</strong>Edits are new sources, not silent rewrite.</div>
+                <div class="m-cell c4"><strong>Store raw anyway</strong>Failed extract ≠ lost meeting.</div>
+
+                <div class="m-area"><div class="name">propose_entities</div><div class="hint">Claims from a source</div></div>
+                <div class="m-cell c1"><strong>Write Claim*</strong>Never Decision.accepted.</div>
+                <div class="m-cell c2"><strong>Agents + humans</strong></div>
+                <div class="m-cell c3"><strong>Quote-backed</strong>Every claim cites a span.</div>
+                <div class="m-cell c4"><strong>Low confidence stays proposed</strong></div>
+
+                <div class="m-area"><div class="name">ratify</div><div class="hint">Promote claim → canon</div></div>
+                <div class="m-cell c1"><strong>Write Decision/Story/…</strong></div>
+                <div class="m-cell c2"><strong>Role-gated</strong>PM/lead/owner; dual-control optional.</div>
+                <div class="m-cell c3"><strong>Audit log</strong>Who, when, previous value.</div>
+                <div class="m-cell c4"><strong>Conflict node instead of clobber</strong></div>
+
+                <div class="m-area"><div class="name">set_status</div><div class="hint">todo / doing / done / cut</div></div>
+                <div class="m-cell c1"><strong>Write WorkItem/Milestone</strong></div>
+                <div class="m-cell c2"><strong>Owner or CI bot</strong>CI uses a service identity.</div>
+                <div class="m-cell c3"><strong>Evidence on done</strong>PR + AC results, or explicit waiver.</div>
+                <div class="m-cell c4"><strong>Refuse done</strong>if AC missing, AC fail, or mockup version not pinned.</div>
+
+                <div class="m-area"><div class="name">ingest_artifact</div><div class="hint">Mockup / HTML / tokens</div></div>
+                <div class="m-cell c1"><strong>Write Artifact + Mockup</strong>Blob stored; version proposed.</div>
+                <div class="m-cell c2"><strong>Design + PM</strong>Others propose only.</div>
+                <div class="m-cell c3"><strong>Checksummed bytes</strong>Wiki serves the file; Figma is optional origin.</div>
+                <div class="m-cell c4"><strong>New version, not overwrite</strong>Pin is explicit via ratify.</div>
+
+                <div class="m-area"><div class="name">get_handoff</div><div class="hint">Build/QA pack for a screen or story</div></div>
+                <div class="m-cell c1"><strong>Read composition</strong>Intent, pinned mockups by state, tokens, AC, invariants, open questions, status.</div>
+                <div class="m-cell c2"><strong>Eng, QA, and their agents</strong></div>
+                <div class="m-cell c3"><strong>Pinned versions only</strong>Citations + artifact URLs. No "latest Figma."</div>
+                <div class="m-cell c4"><strong>Not ready = error</strong>If mockup or AC missing, return <code>readyForBuild=false</code> and the gaps.</div>
+
+                <div class="m-area"><div class="name">record_ac_result</div><div class="hint">QA pass/fail with evidence</div></div>
+                <div class="m-cell c1"><strong>Write AcResult</strong></div>
+                <div class="m-cell c2"><strong>QA role or QA agent</strong></div>
+                <div class="m-cell c3"><strong>Evidence required on fail</strong>Screenshot/log URI. Mockup version recorded.</div>
+                <div class="m-cell c4"><strong>Cannot pass stale version</strong>Result must cite the pinned Mockup checksum.</div>
+
+                <div class="m-area"><div class="name">get_page_context</div><div class="hint">Bundle for an agent starting work</div></div>
+                <div class="m-cell c1"><strong>Read composition</strong>Invariants + decisions + stories + open questions for an area.</div>
+                <div class="m-cell c2"><strong>Any member</strong></div>
+                <div class="m-cell c3"><strong>Budgeted context</strong>Token-aware packing, citations included.</div>
+                <div class="m-cell c4"><strong>Prefer canon over proposed</strong>Proposed listed separately.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Wiki as a projection</h2>
+          <p>
+            Pages are not a parallel database. A page has a path, a template, optional human
+            narrative, and a graph query. Rebuild on ratify. Mockups and interactive artifacts
+            (HTML prototypes, lifecycle simulators) are versioned <code>Artifact</code> files
+            embedded in the page — the same bytes engineering and QA consume via MCP.
+          </p>
+          <ul>
+            <li><strong>Home</strong> — project intent, current milestone, open conflicts, ready-for-build count.</li>
+            <li><strong>Personas</strong> — atlas generated from <code>Persona</code> nodes.</li>
+            <li><strong>Decisions</strong> — log; superseded decisions remain visible.</li>
+            <li><strong>Journeys / screens</strong> — product areas with the actual mockup embedded, states tabbed, AC beside the frame.</li>
+            <li><strong>Design system</strong> — tokens and component specs; screens that use them; approved deviations.</li>
+            <li><strong>Handoff</strong> — per story/screen pack: intent + mockups + AC + status. This is what robots get from <code>get_handoff</code>.</li>
+            <li><strong>Plan</strong> — milestones with derived % from child <code>WorkItem</code> status and AC pass rate.</li>
+            <li><strong>QA board</strong> — criteria pending/pass/fail against pinned versions.</li>
+            <li><strong>Not doing</strong> — <code>cut</code> and explicit non-goals, so agents stop resurrecting them.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Identity, tenancy, deploy</h2>
+          <div class="floors">
+            <article class="floor-card">
+              <div class="role">Auth</div>
+              <div class="score">SSO + PAT</div>
+              <p class="note">Humans via org SSO. Agents via per-user MCP tokens (or Cursor/Claude MCP auth) scoped to a project. Service bots (CI) get a narrow <code>set_status</code> role. No shared "wiki admin" secret in agent prompts.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">Tenancy</div>
+              <div class="score">Project slug</div>
+              <p class="note">Every node carries <code>projectId</code>. One graph cluster can host many products. Queries never cross projects without an explicit share edge.</p>
+            </article>
+            <article class="floor-card">
+              <div class="role">Hosting</div>
+              <div class="score">Railway-shaped</div>
+              <p class="note">Wiki (static + thin API), MCP/API service, worker, graph, object store. Staging vs production environments. Health check on <code>/</code> and <code>/health</code>.</p>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <h2>Build sequence</h2>
+          <div class="level-strip">
+            <article class="level-pill lp1">
+              <div class="lp-num">M1</div>
+              <div class="lp-name">Skeleton</div>
+              <p class="lp-sub">Project + Source + Claim + Decision + WikiPage. Manual ratify UI. MCP <code>query_graph</code> + <code>ingest_source</code>. One staging deploy. Import one real meeting.</p>
+            </article>
+            <article class="level-pill lp2">
+              <div class="lp-num">M2</div>
+              <div class="lp-name">Product memory</div>
+              <p class="lp-sub">Persona, Story, Screen, Mockup, Artifact, AcceptanceCriterion. Embed HTML/image mocks. <code>get_handoff</code> returns a pack. First "this replaces the FSD chapter + Figma link."</p>
+            </article>
+            <article class="level-pill lp3">
+              <div class="lp-num">M3</div>
+              <div class="lp-name">Plan &amp; status</div>
+              <p class="lp-sub">Milestone, WorkItem, evidence-on-done, AcResult. Now / next / not-doing. QA board. Optional PR webhook → proposed status. Done blocked until AC pass.</p>
+            </article>
+            <article class="level-pill lp4">
+              <div class="lp-num">M4</div>
+              <div class="lp-name">Multiplayer agents</div>
+              <p class="lp-sub">Per-user MCP, conflict detection, dual-control, search, mockup versioning, generate-export "FSD PDF / design deck" as a view of the same graph.</p>
+            </article>
+          </div>
+          <div class="callout warn">
+            <strong>Out of scope until M4 is boring:</strong> replacing Linear/Jira entirely,
+            realtime collab editing like Notion, auto-merging contradictory exec opinions,
+            and training a custom model. Those are temptations. The product is shared ratified memory.
+          </div>
+        </section>
+
+        <section>
+          <h2>Non-negotiables</h2>
+          <ul>
+            <li>Provenance on every canon object (source span, artifact checksum, or explicit human write).</li>
+            <li>Status is data, not prose. "Done" is a field with PR evidence <em>and</em> AC results, not a paragraph that sounds finished.</li>
+            <li>A story is not <code>readyForBuild</code> without a pinned mockup version and at least one AC bound to that version.</li>
+            <li>The wiki serves the mockup bytes. A Figma URL may be origin; it is not the oracle.</li>
+            <li>Supersede, don't delete, accepted decisions and mockup versions.</li>
+            <li>Agents identify as a Person. Anonymous graph mutation does not exist.</li>
+            <li>Wiki text that is not backed by the graph is labeled <em>narrative</em> and cannot override a Decision, Mockup pin, or AC.</li>
+            <li>Money, auth, and safety invariants are <code>Invariant</code> nodes with highest query priority in <code>get_handoff</code> / <code>get_page_context</code>.</li>
+            <li>QA records results against the pinned checksum. Passing yesterday's frame does not pass today's pin.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+      </main>
+    </div>
+
+    <footer>
+      PACT full blueprint · v0.5 current · earlier versions under History.
+      Supersede, don't delete: every version stays readable and every change carries its reason.
+    </footer>
+  </div>
+
+  <script>
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const select = (next) => {
+      tabs.forEach((tab) => {
+        const on = tab === next;
+        tab.setAttribute("aria-selected", String(on));
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !on;
+      });
+    };
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const i = tabs.indexOf(tab);
+        if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+          event.preventDefault();
+          select(tabs[(i + 1) % tabs.length]);
+          tabs[(i + 1) % tabs.length].focus();
+        }
+        if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          select(tabs[(i - 1 + tabs.length) % tabs.length]);
+          tabs[(i - 1 + tabs.length) % tabs.length].focus();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

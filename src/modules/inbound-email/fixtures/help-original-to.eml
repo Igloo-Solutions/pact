@@ -1,0 +1,41 @@
+Return-Path: <lee@partner.example>
+Delivered-To: support@intake.example
+X-Gm-Original-To: help@intake.example
+Authentication-Results: mx.intake.example; dkim=pass header.i=@partner.example; spf=pass smtp.mailfrom=partner.example; dmarc=fail header.from=partner.example
+From: "Lee, Morgan" <lee@partner.example>
+To: Partner desk <partners@lists.partner.example>
+Cc: someone@else.example
+Subject: =?UTF-8?Q?Portal_login_fails_=E2=80=94_reset_link_expired?=
+Date: Tue, 13 Oct 2026 10:02:11 +0000
+Message-ID: <help-0002@partner.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mixed-1"
+
+--mixed-1
+Content-Type: multipart/alternative; boundary="alt-1"
+
+--alt-1
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+The reset link says it expired after two minutes. See the attached note=
+.
+
+--alt-1
+Content-Type: text/html; charset=UTF-8
+
+<p>The reset link says it expired after two minutes. <b>See the attached note.</b></p>
+--alt-1--
+--mixed-1
+Content-Type: text/plain; name="note.txt"
+Content-Disposition: attachment; filename="note.txt"
+Content-Transfer-Encoding: base64
+
+U3RlcHMgdG8gcmVwcm9kdWNlOiByZXF1ZXN0IGEgcmVzZXQsIHdhaXQsIGNsaWNrLg==
+--mixed-1
+Content-Type: application/x-msdownload; name="tool.exe"
+Content-Disposition: attachment; filename="tool.exe"
+Content-Transfer-Encoding: base64
+
+TVqQAAMAAAAEAAAA
+--mixed-1--

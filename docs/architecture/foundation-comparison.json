@@ -1,0 +1,13 @@
+{
+  "selectedSourceHead": "0719e0f3c52972ba7e179c4a63f8cf5de166a2e7",
+  "upstreamHead": "1b5c6d6d91ef0b836dbf10fd1e104d5667a5248b",
+  "commonSourceFiles": 80,
+  "identicalAtHeads": 55,
+  "selectedSourceOnly": [],
+  "upstreamOnly": [
+    "src/components/ThemeToggle.tsx",
+    "src/lib/restore-content.test.ts",
+    "src/lib/restore-content.ts",
+    "src/mcp/http.test.ts"
+  ]
+}

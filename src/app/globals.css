@@ -1,0 +1,373 @@
+@import "./ui.css";
+@import "./theme.css";
+@import "./design-tokens.css";
+@import "./loading.css";
+
+
+:root {
+    --wiki-bg: var(--surface-canvas);
+    --wiki-bar: var(--surface-base);
+    --wiki-panel: var(--surface-base);
+    --wiki-fill: var(--surface-subtle);
+    --wiki-line: var(--border-subtle);
+    --wiki-line-strong: var(--border-default);
+    --wiki-text: var(--content-primary);
+    --wiki-muted: var(--content-secondary);
+    --wiki-faint: var(--content-tertiary);
+    --wiki-accent: var(--content-brand);
+    --wiki-accent-hover: var(--content-brand-hover);
+    --wiki-accent-ink: var(--brand-on);
+    --wiki-ok: var(--status-success);
+    --wiki-warn: var(--status-warning);
+    --wiki-mono: var(--font-mono);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* Browsers shrink small to 80% of its parent, which drops below the 12px floor. */
+small {
+    font-size: max(12px, .8em);
+}
+
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    background: var(--wiki-bg);
+    color: var(--wiki-text);
+    font-family: var(--font-sans);
+    line-height: var(--leading-normal);
+}
+
+a {
+    color: inherit;
+}
+
+*:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 3px;
+    box-shadow: var(--shadow-focus);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+}
+
+.admin-link {
+    color: var(--wiki-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: var(--weight-medium);
+    transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.admin-link:hover,
+.admin-link[aria-current="page"] {
+    color: var(--wiki-accent);
+}
+
+.admin-link {
+    justify-self: end;
+}
+
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.fullscreen-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border: 1px solid var(--wiki-line-strong);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--wiki-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.fullscreen-close:hover {
+    border-color: var(--border-brand);
+    color: var(--wiki-accent-hover);
+}
+
+/* Inside a sidebar layout the footer belongs to the content column, so it
+   aligns with the page above it rather than spanning under the sidebar. */
+
+.page {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: clamp(40px, 6vw, 72px) 0 88px;
+}
+
+.page > section + section {
+    margin-top: var(--space-12);
+}
+
+.page h1,
+.page h2 {
+    color: var(--wiki-text);
+}
+
+.page h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+}
+
+.hero h1 {
+    margin: 0;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tightest);
+    line-height: var(--leading-tight);
+}
+
+.hero h1 span {
+    color: var(--wiki-accent);
+}
+
+.lede {
+    max-width: 650px;
+    margin: 20px 0 0;
+    color: var(--wiki-muted);
+    font-size: 18px;
+    line-height: var(--leading-relaxed);
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-4);
+    margin-top: 24px;
+}
+
+.card {
+    display: block;
+    padding: var(--space-6);
+    border: 1px solid var(--wiki-line);
+    border-radius: var(--radius-lg);
+    background: var(--wiki-panel);
+    box-shadow: var(--shadow-xs);
+    text-decoration: none;
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard),
+        transform var(--duration-fast) var(--ease-standard);
+}
+
+a.card:hover,
+a.card:focus-visible,
+button.card:hover,
+button.card:focus-visible,
+.card:has(a:hover),
+.card:has(a:focus-visible),
+.card:has(button:hover),
+.card:has(button:focus-visible) {
+    border-color: var(--border-brand);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.card strong {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: var(--weight-semibold);
+}
+
+.card small {
+    color: var(--wiki-muted);
+    line-height: 1.5;
+}
+
+.placeholder {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px dashed var(--wiki-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--wiki-panel);
+    color: var(--wiki-muted);
+    line-height: var(--leading-relaxed);
+}
+
+.callout {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-left: 3px solid var(--wiki-warn);
+    border-radius: var(--radius-sm);
+    background: var(--status-warning-subtle);
+    color: var(--wiki-text);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+}
+
+.button {
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: var(--brand-primary);
+    color: var(--brand-on);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.button:hover {
+    background: var(--brand-primary-hover);
+}
+
+.wiki-prose {
+    max-width: 52rem;
+    color: var(--wiki-muted);
+    font-size: 16px;
+    line-height: var(--leading-relaxed);
+}
+
+.wiki-prose > *:first-child {
+    margin-top: 0;
+}
+
+.wiki-prose h1,
+.wiki-prose h2,
+.wiki-prose h3,
+.wiki-prose h4 {
+    color: var(--wiki-text);
+    letter-spacing: var(--tracking-tight);
+}
+
+.wiki-prose a {
+    color: var(--wiki-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.wiki-prose a:hover {
+    color: var(--wiki-accent-hover);
+}
+
+.wiki-prose code {
+    font-family: var(--wiki-mono);
+    font-size: 0.9em;
+}
+
+.wiki-prose pre {
+    overflow-x: auto;
+    padding: 16px;
+    border: 1px solid var(--wiki-line);
+    border-radius: var(--radius-md);
+    background: var(--stone-950);
+    color: var(--stone-100);
+}
+
+.wiki-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.wiki-prose th,
+.wiki-prose td {
+    padding: 8px 10px;
+    border: 1px solid var(--wiki-line);
+    text-align: left;
+    vertical-align: top;
+}
+
+.wiki-prose blockquote {
+    margin: 16px 0;
+    padding: 4px 16px;
+    border-left: 3px solid var(--brand-accent);
+    color: var(--wiki-faint);
+}
+
+.timeline {
+    position: relative;
+    margin: 0;
+    padding: 0 0 0 34px;
+    list-style: none;
+}
+
+/* Continuous rail behind every marker. */
+.timeline::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 11px;
+    width: 2px;
+    background: var(--wiki-line-strong);
+}
+
+.tl-marker {
+    position: absolute;
+    top: 2px;
+    left: -34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--wiki-line-strong);
+    border-radius: var(--radius-full);
+    background: var(--wiki-bg);
+    color: var(--wiki-bg);
+}
+
+.tl-marker.is-complete {
+    border-color: var(--status-success);
+    background: var(--status-success);
+    color: var(--wiki-bg);
+}
+
+.tl-marker.is-active {
+    border-color: var(--brand-accent);
+    background: var(--wiki-bg);
+}
+
+.tl-marker__pulse {
+    width: 9px;
+    height: 9px;
+    border-radius: var(--radius-full);
+    background: var(--brand-accent);
+}
+
+.tl-marker.is-blocked {
+    border-color: var(--status-error);
+    background: var(--status-error);
+    color: var(--wiki-bg);
+}
+
+.tl-marker.is-planned {
+    border-style: dashed;
+    background: var(--wiki-bg);
+}
+
+.item-title {
+    font-size: 15px;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

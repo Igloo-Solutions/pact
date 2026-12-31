@@ -1,0 +1,55 @@
+/* The architecture map: parts grouped under the company that hosts them, one line of reading per part. */
+.architecture-page { max-width: 1180px; }
+.pact-page .arch-source { margin: 10px 0 0; max-width: none; font-size: 13px; color: var(--content-secondary); }
+.arch-notice { display: flex; gap: 12px; margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--border-default); border-radius: 10px; background: hsl(var(--muted)); font-size: 14px; }
+.arch-notice > svg { flex: none; margin-top: 2px; }
+.arch-notice ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; color: var(--content-secondary); }
+.arch-notice ul + strong { display: block; margin-top: 10px; }
+.arch-notice li + li { margin-top: 3px; }
+.pact-page .arch-notice p { margin: 6px 0 0; }
+.arch-environments { display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 22px 0 0; padding: 3px; border: 1px solid var(--border-default); border-radius: 10px; }
+.arch-environments button { padding: 6px 14px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; font-weight: 550; color: var(--content-secondary); cursor: pointer; }
+.arch-environments button:hover { color: var(--content-primary); }
+.arch-environments button[aria-pressed="true"] { background: hsl(var(--foreground) / .1); color: var(--content-primary); }
+.pact-page .arch-purpose { margin: 10px 0 0; font-size: 14px; color: var(--content-secondary); }
+.arch-group { margin-top: 26px; }
+.pact-page .arch-group h2, .pact-page .arch-documents h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 17px; }
+.arch-group > ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border-default); border-radius: 10px; background: hsl(var(--card)); }
+.arch-part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); gap: 10px 28px; padding: 16px 18px; border-top: 1px solid var(--border-subtle); font-size: 14px; scroll-margin-top: 80px; }
+.arch-part:first-child { border-top: 0; border-radius: 10px 10px 0 0; }
+.arch-part:target { background: hsl(var(--primary) / .12); }
+.pact-page .arch-part h3 { display: inline; margin: 0 8px 0 0; font-size: 15px; font-weight: 600; }
+.arch-kind { font-size: 13px; color: var(--content-secondary); }
+.pact-page .arch-part p { margin: 3px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+.arch-where > div + div { margin-top: 8px; }
+.arch-host, .arch-repo { display: flex; align-items: baseline; gap: 6px; }
+.arch-host svg, .arch-repo svg { flex: none; transform: translateY(1px); color: var(--content-tertiary); }
+.arch-part code { font-size: 13px; }
+.arch-links dl { margin: 0; }
+.arch-links dl + dl { margin-top: 8px; }
+.arch-links dt { font-size: 12px; color: var(--content-secondary); }
+.arch-links dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.arch-links dd > span { color: var(--content-secondary); }
+.arch-elsewhere, .arch-foot { font-size: 13px; }
+.pact-page .arch-elsewhere { margin-top: 14px; max-width: none; }
+.arch-documents { margin-top: 26px; font-size: 14px; }
+.arch-documents ul { margin: 0; padding-left: 18px; list-style: disc; }
+.pact-page .arch-foot { margin: 26px 0 0; }
+.arch-start { margin-top: 22px; padding: 20px 22px; border: 1px solid var(--border-default); border-radius: 12px; background: hsl(var(--card)); font-size: 14px; line-height: 1.6; }
+.pact-page .arch-start h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
+.arch-start ol { margin: 12px 0 16px; padding-left: 20px; list-style: decimal; }
+.arch-start p, .arch-start ol { max-width: 72ch; }
+.arch-start details { margin-top: 14px; }
+.arch-start summary, .arch-choose summary { width: fit-content; font-size: 13px; cursor: pointer; }
+.arch-start pre, .arch-embed pre { max-height: 420px; margin: 10px 0 0; padding: 14px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: 8px; background: hsl(var(--background)); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.arch-choose { margin-top: 20px; font-size: 14px; }
+.arch-choose form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 10px; }
+.arch-choose label { flex: 1 1 100%; font-size: 13px; font-weight: 600; }
+.arch-choose select { flex: 0 1 420px; min-width: 0; }
+.arch-embed { margin: 18px 0; padding: 12px 16px; border: 1px solid var(--border-default); border-radius: 10px; font-size: 14px; }
+.arch-embed p { margin: 0; }
+.arch-embed details { margin-top: 8px; font-size: 13px; }
+@media (max-width: 860px) { .arch-part { grid-template-columns: minmax(0, 1fr); padding: 14px; } .arch-environments button { min-height: 40px; } }
+.arch-notice a, .arch-source a, .arch-links a, .arch-repo a, .arch-embed a, .arch-documents a { color: var(--content-brand); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+.arch-notice a:hover, .arch-source a:hover, .arch-links a:hover, .arch-repo a:hover, .arch-embed a:hover, .arch-documents a:hover { text-decoration-color: currentColor; }
+.pact-page .arch-group > p { margin: -4px 0 8px; }

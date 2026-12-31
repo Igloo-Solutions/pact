@@ -1,0 +1,110 @@
+/* PACT's palette comes from the mark and the sign-in scene: a deep navy night in the dark theme, cool daylight paper in the
+   light one, ice blue for people and a stronger blue for agents. HSL channels stay intact for opacity variants.
+   This file is the one place a color is decided; everything else reads the semantic names at the bottom. */
+:root {
+    --background: 212 36% 96%;
+    --nav-background: 212 34% 92.5%;
+    --foreground: 213 42% 14%;
+    --card: 210 50% 99%;
+    --card-foreground: 213 42% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 213 42% 14%;
+    --primary: 210 58% 43%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 100%;
+    --secondary-foreground: 213 20% 38%;
+    --muted: 212 32% 94%;
+    --muted-foreground: 213 17% 40%;
+    --accent: 211 48% 92%;
+    --accent-foreground: 213 42% 14%;
+    --destructive: 4 62% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 212 26% 50%;
+    --input: 212 16% 52%;
+    --ring: 209 62% 48%;
+    --radius: .5rem;
+    --paper: 0 0% 100%;
+    --chart-1: 210 58% 43%;
+    --chart-2: 208 62% 66%;
+    --chart-3: 213 32% 28%;
+    --chart-4: 212 16% 55%;
+    --chart-5: 207 70% 80%;
+    --sidebar-background: 212 34% 92.5%;
+    --sidebar-foreground: 213 26% 28%;
+    --sidebar-primary: 210 62% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 211 44% 52%;
+    --sidebar-accent-foreground: 213 42% 14%;
+    --sidebar-border: 212 26% 50%;
+    --sidebar-ring: 209 62% 48%;
+    color-scheme: light;
+}
+.dark {
+    --background: 214 33% 9%;
+    --nav-background: 215 38% 6.5%;
+    --foreground: 211 38% 92%;
+    --card: 213 30% 12%;
+    --card-foreground: 211 38% 92%;
+    --popover: 213 30% 14%;
+    --popover-foreground: 211 38% 92%;
+    --primary: 210 61% 41%;
+    --primary-foreground: 210 60% 98%;
+    --secondary: 215 36% 7.5%;
+    --secondary-foreground: 212 20% 68%;
+    --muted: 214 33% 9.5%;
+    --muted-foreground: 212 18% 64%;
+    --accent: 212 34% 18%;
+    --accent-foreground: 211 38% 92%;
+    --destructive: 4 60% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 36% 62%;
+    --input: 212 18% 47%;
+    --ring: 209 62% 56%;
+    --paper: 212 29% 14.5%;
+    --chart-1: 209 62% 56%;
+    --chart-2: 209 62% 79%;
+    --chart-3: 211 60% 38%;
+    --chart-4: 212 18% 47%;
+    --chart-5: 0 0% 100%;
+    --sidebar-background: 215 38% 6.5%;
+    --sidebar-foreground: 212 22% 72%;
+    --sidebar-primary: 209 66% 62%;
+    --sidebar-primary-foreground: 215 38% 6.5%;
+    --sidebar-accent: 210 44% 56%;
+    --sidebar-accent-foreground: 211 38% 92%;
+    --sidebar-border: 210 36% 62%;
+    --sidebar-ring: 209 62% 56%;
+    color-scheme: dark;
+}
+:root, .dark {
+    --surface-canvas: hsl(var(--background));
+    /* The page is a desk. Panels and tables lie on it, and anything written or agreed lies on paper:
+       documents, sources, decisions, descriptions and comments. Controls and navigation stay on the desk. */
+    --surface-base: hsl(var(--card));
+    --surface-paper: hsl(var(--paper));
+    --surface-subtle: hsl(var(--muted));
+    --surface-muted: hsl(var(--accent));
+    --content-primary: hsl(var(--foreground));
+    --content-secondary: color-mix(in srgb, hsl(var(--foreground)) 78%, hsl(var(--background)));
+    --content-tertiary: color-mix(in srgb, hsl(var(--foreground)) 66%, hsl(var(--background)));
+    --border-subtle: hsl(var(--border) / .16);
+    --border-default: hsl(var(--border) / .28);
+    /* The edge of something a person fills in, which has to be seen against the page (3:1). */
+    --border-control: hsl(var(--input));
+    --border-brand: hsl(var(--ring));
+    --brand-primary: hsl(var(--primary));
+    --brand-primary-hover: color-mix(in srgb, hsl(var(--primary)) 86%, hsl(var(--foreground)));
+    --brand-accent: hsl(var(--sidebar-primary));
+    --brand-subtle: hsl(var(--sidebar-primary) / .1);
+    --brand-pressed-bg: hsl(var(--sidebar-primary) / .16);
+    --brand-on: hsl(var(--primary-foreground));
+    --content-brand-hover: hsl(var(--foreground));
+    /* Alert text: the destructive red alone is too dark on a panel, so mix it toward the page foreground until it is
+       readable in both themes. A card is lighter than the page, so danger text inside one mixes a little further. */
+    --content-danger: color-mix(in srgb, hsl(var(--destructive)) 74%, hsl(var(--foreground)));
+    --content-danger-raised: color-mix(in srgb, hsl(var(--destructive)) 66%, hsl(var(--foreground)));
+    --shadow-focus: 0 0 0 3px hsl(var(--ring) / .28);
+    --font-sans: var(--font-pact-ext, ui-sans-serif), var(--font-pact, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+:root { --content-brand: hsl(210 62% 34%); --content-warn: hsl(32 88% 32%); --shadow-panel: 0 1px 2px hsl(213 42% 14% / .05); --shadow-raised: 0 12px 32px -12px hsl(213 42% 14% / .28), 0 2px 6px hsl(213 42% 14% / .08); }
+.dark { --content-brand: hsl(209 62% 79%); --content-warn: hsl(36 90% 66%); --shadow-panel: none; --shadow-raised: 0 18px 44px -14px hsl(216 60% 2% / .8), 0 2px 8px hsl(216 60% 2% / .4); }

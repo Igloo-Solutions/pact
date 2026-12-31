@@ -1,0 +1,19 @@
+Return-Path: <dana@customer.example>
+Delivered-To: support@intake.example
+From: Dana Rivers <dana@customer.example>
+To: support@intake.example
+Subject: Re: Order page shows the wrong total
+Date: Tue, 13 Oct 2026 12:40:00 -0500
+Message-ID: <CAF-direct-0004@mail.customer.example>
+In-Reply-To: <CAF-direct-0001@mail.customer.example>
+References: <unrelated-0000@mail.customer.example> <CAF-direct-0001@mail.customer.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+It also happens on the cart page. @everyone please look.
+
+On Tue, Oct 13, 2026 at 9:15 AM Dana Rivers <dana@customer.example>
+wrote:
+> Hello,
+>
+> The order page adds shipping twice when I change the quantity.

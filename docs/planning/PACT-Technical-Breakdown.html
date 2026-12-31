@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PACT — Implementation plan</title><style>
+    :root {
+      --bg: #f5f2ea;
+      --paper: #fffdf9;
+      --ink: #14212b;
+      --muted: #60707c;
+      --line: #d9d5ca;
+      --teal: #087f7b;
+      --teal-soft: #e4f3f1;
+      --orange: #d9622b;
+      --orange-soft: #fff0e8;
+      --blue: #376d91;
+      --blue-soft: #e9f1f7;
+      --shadow: 0 16px 42px rgba(20, 33, 43, 0.09);
+      --radius: 16px;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(8,127,123,.09), transparent 24rem),
+        radial-gradient(circle at 94% 10%, rgba(217,98,43,.08), transparent 22rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: var(--teal); }
+    code {
+      padding: .12rem .35rem;
+      border: 1px solid #d7e3e1;
+      border-radius: 5px;
+      background: #f1f8f7;
+      font-family: var(--mono);
+      font-size: .88em;
+    }
+    .wrap { width: min(1440px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 72px; }
+    .mast {
+      padding: clamp(26px, 5vw, 54px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255,253,249,.91);
+      box-shadow: var(--shadow);
+    }
+    .kicker, .nav-label, .card-label {
+      color: var(--teal);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    h1 { max-width: 18ch; margin: 8px 0 12px; font-size: clamp(2.2rem, 5.5vw, 4.8rem); line-height: 1; letter-spacing: -.055em; }
+    .lede { max-width: 78ch; margin: 0; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.22rem); }
+    .mast-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: .84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .button.primary { border-color: var(--teal); background: var(--teal); color: white; }
+    .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 26px; }
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,253,249,.88);
+      box-shadow: 0 9px 26px rgba(20,33,43,.06);
+    }
+    .nav-label { margin: 4px 8px 8px; color: var(--muted); }
+    .sidebar a {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .84rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .sidebar a:hover, .sidebar a:focus-visible { background: var(--teal-soft); color: var(--teal); outline: none; }
+    main { min-width: 0; }
+    section {
+      margin-bottom: 18px;
+      padding: clamp(22px, 3vw, 34px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,253,249,.93);
+      box-shadow: 0 8px 26px rgba(20,33,43,.055);
+      scroll-margin-top: 16px;
+    }
+    h2 { margin: 0 0 8px; font-size: clamp(1.45rem, 2.7vw, 2.2rem); line-height: 1.16; letter-spacing: -.03em; }
+    h3 { margin: 0 0 7px; font-size: 1.04rem; line-height: 1.3; }
+    .intro { max-width: 82ch; margin: 0 0 20px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .card p, .card ul { margin: 0; color: var(--muted); font-size: .9rem; }
+    .card-label { display: block; margin-bottom: 5px; }
+    .callout { margin-top: 18px; padding: 14px 16px; border-left: 4px solid var(--teal); background: var(--teal-soft); color: #31535a; }
+    .callout.warn { border-left-color: var(--orange); background: var(--orange-soft); color: #724228; }
+    .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .flow-step { position: relative; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+    .flow-step:not(:last-child)::after { content: "→"; position: absolute; right: -8px; top: 50%; z-index: 2; color: var(--orange); font-weight: 900; transform: translate(50%, -50%); }
+    .flow-step b { display: block; margin-bottom: 4px; }
+    .flow-step span { color: var(--muted); font-size: .82rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; background: var(--paper); font-size: .86rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f2f0ea; color: var(--muted); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--ink); font-weight: 750; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+    .badge.write { background: var(--orange-soft); color: var(--orange); }
+    .tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tree-group { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+    .tree-group ul { margin: 8px 0 0; padding-left: 1.1rem; color: var(--muted); font-size: .86rem; }
+    .skill { display: grid; grid-template-columns: minmax(150px, .7fr) 1.3fr; gap: 14px; }
+    .skill + .skill { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .skill-name { font-family: var(--mono); color: var(--teal); font-weight: 800; font-size: .83rem; overflow-wrap: anywhere; }
+    .skill p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .checklist { columns: 2; column-gap: 34px; margin: 0; padding-left: 1.2rem; color: var(--muted); }
+    .checklist li { break-inside: avoid; margin-bottom: 7px; }
+    footer { padding: 16px 4px 0; color: var(--muted); font-size: .78rem; }
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; columns: 2; }
+      .nav-label { column-span: all; }
+      .grid.three, .tree { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: 1fr 1fr; }
+      .flow-step::after { display: none; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: calc(100vw - 18px); max-width: calc(100vw - 18px); padding-top: 9px; }
+      .mast { border-radius: 14px; }
+      .mast, .sidebar, main, section { min-width: 0; max-width: 100%; }
+      .mast, section { padding: 22px 18px; }
+      h1 { font-size: clamp(2rem, 11vw, 3rem); }
+      .lede, .card, .skill, td { overflow-wrap: anywhere; }
+      .grid, .grid.three, .tree, .flow { grid-template-columns: 1fr; }
+      .skill { grid-template-columns: 1fr; gap: 4px; }
+      .checklist { columns: 1; }
+      .sidebar { columns: 1; }
+    }
+    @media print {
+      body { background: white; }
+      .wrap { width: 100%; padding: 0; }
+      .mast, section { box-shadow: none; break-inside: avoid; }
+      .sidebar { display: none; }
+      .layout { display: block; }
+    }
+
+[hidden]{display:none!important} :focus-visible{outline:3px solid #d9622b;outline-offset:3px} .status{font-weight:750;color:#087f7b} .table-wrap{margin:16px 0} .flow{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}</style></head><body><div class="wrap">
+<header class="mast"><div class="kicker">Build companion · v0.5 · September 9, 2026</div><h1>PACT — Implementation plan</h1><p class="lede">Extend the working pilot with approved-context reconciliation and integrated task tracking. The task board, scoped MCP and scheduled work share the existing application and distinct domain rules.</p><nav class="mast-links" aria-label="Related documents"><a class="button" href="PACT-Blueprint.html">Full blueprint</a><a class="button" href="PACT-Plan.html">Current plan</a><a class="button" href="PACT-Technical-Breakdown.html">Implementation</a><a class="button" href="PACT-Tasks-FSD.html">Task module FSD</a><a class="button primary" href="PACT-Example-Wiki.html">Explore example wiki</a><a class="button" href="SOURCE-MATERIAL.md">Presentation</a></nav></header>
+<div class="layout"><aside class="sidebar" aria-label="Document navigation"><div class="nav-label">In this document</div><a href="#baseline">Build from the existing pilot</a>
+<a href="#gaps">Code-to-plan gap map</a>
+<a href="#model">Minimum data contracts</a>
+<a href="#states">Reconciliation state machine</a>
+<a href="#apply">Approval and application contract</a>
+<a href="#reads">Current-context and retrieval contract</a>
+<a href="#tools">Existing tools and proposed additions</a>
+<a href="#ui">Browser workflow and example wiki</a>
+<a href="#delivery">Ordered implementation backlog</a>
+<a href="#task-implementation">Task module implementation</a>
+<a href="#tests">Product checks that gate release</a></aside><main id="document-content">
+<section id="baseline"><h2>Build from the existing pilot</h2><p>Baseline: the inspected upstream wiki foundation. It contains Next.js, Payload, Postgres, a public wiki presentation, admin UI, hosted MCP, source capture, content versions, proposals, and integrity tooling. The next build extends these components. This specification describes target behavior; it does not claim that the missing workflow is already implemented.</p><div class="table-wrap"><table><thead><tr><th>Component</th><th>Decision</th><th>First task</th></tr></thead><tbody><tr><td>Application</td><td>One Next.js + Payload application; keep the current package layout.</td><td>Extract shared query, policy, proposal, and apply functions used by browser/admin and MCP.</td></tr>
+<tr><td>Storage</td><td>One Postgres database per project deployment.</td><td>Fixed server-configured project identity, migrations, backup/restore checks.</td></tr>
+<tr><td>Search</td><td>Complete-corpus keyword/term retrieval first; Postgres FTS where needed.</td><td>Replace the limited literal scan; normalize searchable text across Markdown and rich-text fields.</td></tr>
+<tr><td>Identity</td><td>Per-person interactive sessions and scoped MCP credentials.</td><td>Restore actual scope enforcement; publication and human approval are separate capabilities.</td></tr>
+<tr><td>Evidence</td><td>Versioned extracted text now; original object bytes when file upload is introduced.</td><td>Content hash + stable source identity + evidence revisions + conversion metadata.</td></tr>
+<tr><td>Expansion</td><td>Add object storage, workers, registry, and connectors only for demonstrated needs.</td><td>Validate a clean second deployment before automatic provisioning.</td></tr></tbody></table></div><p>Payload Local API access checks can be bypassed. Centralize deliberate policy enforcement or call it with the authenticated user and access checks enabled; merely sharing database tables does not guarantee matching behavior. <a href="https://payloadcms.com/docs/local-api/access-control">Payload access-control documentation</a>. Postgres provides term parsing and indexed matching suitable for a first retrieval upgrade: <a href="https://www.postgresql.org/docs/16/textsearch-intro.html">text-search documentation</a>.</p></section>
+<section id="gaps"><h2>Code-to-plan gap map</h2><div class="table-wrap"><table><thead><tr><th>Pilot location</th><th>Observed behavior</th><th>Required change</th></tr></thead><tbody><tr><td>src/mcp/payload-backend.ts · search / ask</td><td>Scans at most 100 documents per collection, performs literal substring matching, returns a retrieval message.</td><td>Query the complete eligible corpus; rank matches; return stable IDs, revisions, citations, explicit missing sections, and bounded pagination.</td></tr>
+<tr><td>src/mcp/payload-backend.ts · proposeChange</td><td>Creates a summary proposal and limited draft-field updates.</td><td>Store a complete patch or proposed body plus target base revision, source revisions, and readable diff.</td></tr>
+<tr><td>src/mcp/payload-backend.ts · reconcile</td><td>A project-specific source/record mismatch check.</td><td>Replace with generic candidate reporting and a conflict-case workflow. Keep project facts in data.</td></tr>
+<tr><td>src/lib/authenticate.ts / auth-types.ts</td><td>Valid bearer keys receive broad content scopes, including publish.</td><td>Respect persisted grants; separate contributor, reviewer, approver, and operator actions. Prevent broad save/delete paths from bypassing approval.</td></tr>
+<tr><td>src/lib/wiki-data.ts and MCP query paths</td><td>Wiki filters published content; MCP visibility varies with write capability.</td><td>Shared current/approved query contract; explicit draft mode; server-enforced membership independent of publication.</td></tr>
+<tr><td>src/collections/index.ts</td><td>Sources, Records, discussion-items, change-proposals, relations, draft versions exist.</td><td>Reuse these collections, add minimal resolution/approval structures, enforce transitions through shared services and hooks.</td></tr>
+<tr><td>wiki.ingest and Source hooks</td><td>Text capture with hashes; ordinary source upsert by slug; special authoritative-source protection.</td><td>Stable immutable evidence revisions, retry deduplication, and explicit supersession. Do not equate slug overwrite with preservation.</td></tr>
+<tr><td>docs/MCP.md</td><td>Full-access descriptions coexist with read-only-key language.</td><td>Publish an accurate supported-tools and permission contract after implementation.</td></tr></tbody></table></div></section>
+<section id="model"><h2>Minimum data contracts</h2><p>Use existing collection names where possible. The following fields are the proposed contract, not an assertion about current schema. Each mutable workflow entity has a revision, timestamps, and server-attributed actor; evidence and decision events are append-only.</p><div class="table-wrap"><table><thead><tr><th>Entity</th><th>Implementation mapping</th><th>Required fields / rule</th></tr></thead><tbody><tr><td>Source revision</td><td>Extend sources; stable source identity across revisions</td><td>sourceId, revisionId, hash, body, origin, receivedAt, occurredAt if known, contributorId, conversionMethod, supersedesRevisionId. Original-file reference only when bytes exist.</td></tr>
+<tr><td>Approved record</td><td>Extend records and existing versions</td><td>recordId, revisionId, approved content, sourceRevisionIds, current/superseded state. Default reads include open conflict references.</td></tr>
+<tr><td>Change proposal</td><td>Extend change-proposals</td><td>proposalId, proposalRevision, targetIds, baseRevision per target, structured patch, reason, sourceRevisionIds, state, review policy.</td></tr>
+<tr><td>Conflict case</td><td>Extend discussion-items with kind=conflict</td><td>caseId, competing claims with source spans, affected record IDs, severity, ownerId, requiredApproverIds (at least 2 distinct), policyRevision, dueAt/reviewAt, nextAction, state, duplicateOfId.</td></tr>
+<tr><td>Resolution revision</td><td>Small new structured collection linked to case and proposal</td><td>caseId, resolutionRevision, exact decision wording, patch, base revisions, rationale, meetingSourceRevisionIds, policyRevision. Editing creates a new revision.</td></tr>
+<tr><td>Approval / objection</td><td>New append-only approval events</td><td>resolutionId + revision, policyRevision, authenticated personId, approve/object/withdraw, rationale, server timestamp. Unique active vote per person and resolution revision.</td></tr>
+<tr><td>Decision / activity receipt</td><td>Append-only events tied to Payload revisions</td><td>requestId, actor, action, case/proposal/source references, old/new record revisions, required approvers, approval event IDs, outcome.</td></tr></tbody></table></div><p>Links carry source revision IDs and quoted spans where available. A transcript occurrence date is separate from upload time. Group repeated conflict candidates by affected records and linked claims; let a facilitator confirm merging rather than merging unrelated discussions by similar titles.</p></section>
+<section id="states"><h2>Reconciliation state machine</h2><div class="flow"><div class="flow-step"><b>Open</b><span>Triage owner, claims, impact, and required approvers.</span></div><div class="flow-step"><b>In discussion</b><span>Async comments or a scheduled meeting; link evidence.</span></div><div class="flow-step"><b>Awaiting agreement</b><span>An exact resolution revision is ready.</span></div><div class="flow-step"><b>Ready to apply</b><span>All required people approve the same valid revision.</span></div><div class="flow-step"><b>Resolved</b><span>Transactional apply succeeds; receipt links the new records.</span></div></div><div class="table-wrap"><table><thead><tr><th>Transition</th><th>Guard</th><th>Side effects</th></tr></thead><tbody><tr><td>Open → In discussion</td><td>Facilitator assigns owner and at least two named required approvers.</td><td>Store policy revision, due date, and next action.</td></tr>
+<tr><td>In discussion → Awaiting agreement</td><td>Resolution has evidence, rationale, complete patch, and target base revisions.</td><td>Freeze approver policy for this resolution. Meeting attendance creates no vote.</td></tr>
+<tr><td>Awaiting agreement → Ready to apply</td><td>Every required distinct person has an active approval for exactly this resolution and policy revision; no active objection.</td><td>Compute readiness server-side from votes; do not trust a caller-supplied ready flag.</td></tr>
+<tr><td>Any pending resolution → new revision</td><td>Text, patch, base target, or authorized approver policy changes.</td><td>Prior votes remain historical and become inapplicable. Collect fresh agreement.</td></tr>
+<tr><td>Ready to apply → Resolved</td><td>Policy valid; expected target revisions still current; request not previously applied.</td><td>Apply all target patches and append receipt in one database transaction.</td></tr>
+<tr><td>Open / discussion / agreement → Deferred</td><td>Facilitator records reason and review date.</td><td>Keep baseline current and conflict visible; never auto-accept. Resume into discussion.</td></tr>
+<tr><td>Active → Dismissed / duplicate</td><td>Recorded triage reason and linkage; notify in-app watchers.</td><td>No approved-content mutation. Retain evidence and permit reopening.</td></tr>
+<tr><td>Resolved → follow-up case</td><td>New evidence or a challenged outcome.</td><td>Link prior decision; preserve current approved state until a new resolution is applied.</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Situation</th><th>Decision rule</th><th>Effect on current context</th></tr></thead><tbody><tr><td>Routine proposal</td><td>One authorized reviewer accepts a specific proposed revision.</td><td>Only the accepted patch is applied; source and previous record revision remain available.</td></tr>
+<tr><td>Conflicting requirements or ideas</td><td>At least two distinct named human approvers; all required approvers explicitly agree to the same resolution revision.</td><td>The prior approved record remains current with a conflict notice until application succeeds. If no approved baseline exists, show unresolved.</td></tr>
+<tr><td>Objection or missing agreement</td><td>An objection blocks approval; silence, meeting attendance, and an agent summary do not count as agreement.</td><td>Stay open, revise, or defer with an owner and review date. No automatic acceptance.</td></tr>
+<tr><td>Changed resolution or affected record</td><td>A changed resolution invalidates prior approvals. A changed target revision requires rebase and renewed review.</td><td>Do not apply a stale patch. Preserve the earlier votes and reasons in history.</td></tr>
+<tr><td>Unresolvable or incorrectly flagged conflict</td><td>Facilitator records deferral, duplicate linkage, or dismissal with a reason; affected owners can reopen.</td><td>Administrative closure cannot amend the approved plan or bypass the agreement rule.</td></tr></tbody></table></div></section>
+<section id="apply"><h2>Approval and application contract</h2><ul><li>Human approval is an authenticated action by that named person. For the pilot, use the browser session. Agents may draft, collect context, and request review; ordinary bearer keys cannot impersonate approvers.</li><li>The server resolves project identity and membership; validates role, target, expected resolution revision, policy revision, and base record revisions. Never accept a caller-supplied actor as proof of identity.</li><li>Use an idempotency key for capture and apply. Bind it to request content; retry returns the existing result, while reuse with different content fails.</li><li>Lock or compare-and-swap affected records within a transaction. Recheck approvals and policy in that transaction, then apply every patch and append a receipt together. A failure rolls back all target changes.</li><li>If a target changed after review, mark the resolution as needing rebase. Show the revised diff and require fresh agreement; do not silently merge a consequential change.</li><li>Persist objections and withdrawals. A required approver can replace an objection with an explicit approval, retaining the prior event. Readiness is recalculated.</li><li>Changes to the required-approver set require project decision-owner authorization, a reason, a new policy revision, and renewed agreement. No unilateral facilitator override or automatic majority vote.</li><li>All publication paths, including wiki.save_content, wiki.publish, admin edits, and globals affecting approved plan content, must honor the same policy. Content administration is not an undocumented bypass.</li><li>A meeting summary can attach a proposed resolution and action items. It cannot manufacture a vote or mark everyone as having agreed.</li></ul></section>
+<section id="reads"><h2>Current-context and retrieval contract</h2><p>A shared read service returns the project identity, retrieval timestamp, record IDs and revisions, approved facts, citations to source revisions, and separate pending changes, open conflicts, and missing sections. Explicit includeDrafts requires permission and visibly labeled results. Both browser and MCP use this contract.</p><p>Current means the accepted revision, not simply the latest upload or any published Source. A source may be visible evidence while its assertions remain unapproved. Return an unresolved warning when competing statements affect the answer. Do not invent a baseline where none exists.</p><p>Use configured result and byte/token budgets plus cursors for additional results. Retrieve from the complete eligible corpus, not the first page of every collection. Test term variation, Markdown-only Records, source spans, archived exclusion, and records beyond the old scan boundary. Known-answer retrieval tests precede semantic retrieval or general conflict detection.</p></section>
+<section id="tools"><h2>Existing tools and proposed additions</h2><p>Add the separate tasks.* operation family defined in the task FSD. Its task rights never imply wiki publication or human approval rights. These are proposed additions, not existing callable endpoints.</p><div class="table-wrap"><table><thead><tr><th>Surface</th><th>Status</th><th>Contract</th></tr></thead><tbody><tr><td>wiki.search / get / ask / history</td><td>Existing, needs refinement</td><td>Current/approved filtering, full-corpus retrieval, stable revision citations, explicit gaps. ask is currently a retrieval helper, not a general answering engine.</td></tr>
+<tr><td>wiki.ingest</td><td>Existing, needs refinement</td><td>Capture text with provenance and idempotent evidence revision handling.</td></tr>
+<tr><td>wiki.propose_change / publish</td><td>Existing, needs refinement</td><td>Complete patch, exact revision, shared approval policy, atomic apply receipt.</td></tr>
+<tr><td>wiki.analyze_impact / reconcile</td><td>Existing limited behavior</td><td>Linked-record traversal and a project-specific check; no claim of comprehensive conflict discovery or Jira updates.</td></tr>
+<tr><td>wiki.list_content / save_content / delete_content / get_global / update_global</td><td>Existing broad content tools</td><td>Constrain to grants and shared policy; no route around required agreement.</td></tr>
+<tr><td>wiki.get_context / get_overview</td><td>Proposed</td><td>Return approved facts, sources, pending count, open conflicts, and missing sections with bounded output.</td></tr>
+<tr><td>wiki.report_conflict / list_conflicts / get_conflict</td><td>Proposed</td><td>Create a possible conflict or retrieve cases, competing evidence, owner, status, due date, and next action. Deduplicate retries.</td></tr>
+<tr><td>wiki.propose_resolution</td><td>Proposed</td><td>Create a resolution revision linked to a case, source passages, patch, and base revisions. Does not cast votes.</td></tr>
+<tr><td>Browser approval and apply endpoints</td><td>Proposed first path</td><td>Authenticated per-person votes; server-computed readiness; transactional application. Agent-mediated approval requires a later identity design.</td></tr></tbody></table></div><p>Start with three agent workflows: orient/retrieve, capture/propose, and prepare reconciliation. One workflow can serve both meeting and document inputs. Keep local skills as tool-use instructions; live project content belongs in the database.</p></section>
+<section id="ui"><h2>Browser workflow and example wiki</h2><p>The Tasks area is the daily execution UI specified in the task FSD. The existing fictional example wiki remains a reconciliation prototype; it does not demonstrate a working task board.</p><div class="table-wrap"><table><thead><tr><th>Area</th><th>Useful contents</th></tr></thead><tbody><tr><td>Current project</td><td>Approved overview and record revisions, current milestone, changes, open conflict notices, missing context.</td></tr>
+<tr><td>Sources</td><td>Received material, original/extracted distinction, source revision, citations, linked proposals and conflicts.</td></tr>
+<tr><td>Review & reconciliation</td><td>Separate routine and conflict queues; filters for owner/status/age; next action and pending approvers.</td></tr>
+<tr><td>Conflict detail</td><td>Competing sourced positions; affected records; discussion; agenda; meeting evidence; resolution diff; individual approvals and objections.</td></tr>
+<tr><td>Changes</td><td>Applied decisions, old/new revisions, source references, agreement receipt, and links to reopened follow-ups.</td></tr></tbody></table></div><p>The <a href="PACT-Example-Wiki.html">example wiki</a> is a standalone fictional fixture for design review. It simulates a conflict about PACT’s own approval policy. Selecting a demo participant is explicitly role-play, never real authentication. Changes are in memory and reset on reload. It must not ingest fabricated statements into the real upstream wiki foundation database.</p><p>Real self-use follows validation: provision a separate PACT instance, configure project identity and people, ingest the approved plan, and route actual planning changes through review. The real database then owns live project context; this repository retains versioned planning/design artifacts and platform code belongs in the application repository.</p></section>
+<section id="delivery"><h2>Ordered implementation backlog</h2><div class="table-wrap"><table><thead><tr><th>Order / gate</th><th>Work package</th><th>Dependencies and acceptance</th></tr></thead><tbody><tr><td>1 · A</td><td>Baseline and shared reads</td><td>Exercise deployment; record exact supported capabilities; two independently authenticated clients match approved IDs and revisions.</td></tr>
+<tr><td>2 · B</td><td>Source revisions and complete proposals</td><td>Depends on 1. Duplicate capture is a no-op; source corrections retain prior evidence; reviewer sees exact before/after.</td></tr>
+<tr><td>3 · B</td><td>Enforced review and atomic apply</td><td>Depends on 2. Scope enforcement, browser reviewer identity, base-revision check, idempotency, and receipt tested across write paths.</td></tr>
+<tr><td>4 · C</td><td>Conflict case and agenda</td><td>Depends on 2. Reuse discussion-items; add claims, sources, owner, required approvers, due date, duplicate handling, meeting evidence.</td></tr>
+<tr><td>5 · C</td><td>Resolution revision and individual agreement</td><td>Depends on 3–4. At least two people, objections, policy changes, stale targets, and double application tested.</td></tr>
+<tr><td>6 · D</td><td>Retrieval evaluation and team scorecard</td><td>Depends on A–C. Fresh-session questions and measured review burden; improve retrieval before expanding integrations.</td></tr>
+<tr><td>7 · E</td><td>Clean reuse and next workflow</td><td>Depends on D evidence. Provision another project manually; prioritize original-file capture, advanced artifact integrations or external tracker synchronization by observed demand. Basic task context pins belong to T4.</td></tr></tbody></table></div><p>No elapsed-time build promise is made before exercising the pilot. The two-week period is an evaluation window once the core workflow works. Owner assignments are made at kickoff rather than invented in this document.</p></section>
+<section id="task-implementation"><h2>Task module implementation</h2><p>The <a href="PACT-Tasks-FSD.html">task FSD v0.1</a> is the detailed functional contract; its <a href="PACT-Tasks-FSD.md">Markdown source</a> is maintained alongside the generated HTML. The module is planned, not implemented. Retain one project per deployment, Neon PostgreSQL and the Next.js/Payload application; Railway runs the app and a scheduler/worker from the same codebase.</p><div class="table-wrap"><table><thead><tr><th>Implementation area</th><th>Required work</th><th>Evidence gate</th></tr></thead><tbody><tr><td>Identity and policy</td><td>Enforce stored key grants, expiry/revocation, sponsoring membership and board scope in shared services. Preserve access checks through Payload Local API/admin paths.</td><td>T0; AT-06, AT-07, AT-18</td></tr><tr><td>Schema and activity</td><td>Add Boards, Tasks, typed field definitions/options, views, context links, comments, immutable task events and mutation receipts. Core fields typed; custom values validated by stable field ID.</td><td>T1; AT-02, AT-08, AT-09</td></tr><tr><td>Daily UI</td><td>Build a task table and drawer in the existing app. Payload admin remains setup/maintenance UI. Include inline editors, shared views, bulk outcomes, keyboard and mobile behavior.</td><td>T2; AT-01 through AT-05</td></tr><tr><td>Task API/MCP</td><td>Implement FSD operation contract, cursor pagination, explicit patch semantics, expected versions, bounded batches and structured errors. UI and agents call the same task service.</td><td>T3; AT-08 through AT-10, AT-25</td></tr><tr><td>Context links</td><td>Pin approved revisions, distinguish evidence, show new revisions and open conflicts, preserve task/wiki authority separation.</td><td>T4; AT-17 through AT-19</td></tr><tr><td>Cadence and integrations</td><td>Use transactions plus outbox/receipts for notifications and scheduled occurrences. Add manual GitHub links before the optional signed, replay-safe driving-PR rule.</td><td>T5/T6; AT-11 through AT-16</td></tr><tr><td>Operations and migration</td><td>Validate Neon connections/migrations, representative load, isolated restore with effects disabled, export and reviewed Monday import.</td><td>T7; AT-20 through AT-24</td></tr></tbody></table></div><p>Proposed service locations are src/lib/tasks for domain operations, task-specific collection modules, src/mcp registration/backend handlers and task route/UI modules following existing repository conventions. Confirm actual extension points before editing implementation. Do not expose raw database mutation to task agents or overload approved Records as Tasks.</p><p>All successful mutations commit task state, version and activity/outbox together. Failed writes roll back. External HTTP calls run after commit. A PACT approval receipt and a task mutation receipt remain separate; a downstream task failure becomes a pending action rather than undoing a valid approved decision.</p><p>The broader A through E context gates remain active. T0 is required before any shared task-agent writes; a limited table pilot can follow T0 through T4. Full integrated claims require both context approval gates and the relevant task gates. Estimates in the research are provisional; re-estimate after baseline and data-contract review.</p></section>
+<section id="tests"><h2>Product checks that gate release</h2><div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Pass condition</th></tr></thead><tbody><tr><td>Two people, wiki and MCP</td><td>Same approved revision and citations; draft visibility never follows merely from having write access.</td></tr>
+<tr><td>Fake decision in transcript</td><td>Evidence is retained; proposed change waits; no approved plan mutation.</td></tr>
+<tr><td>One approval / two required</td><td>Apply fails. An agent cannot submit another human’s approval.</td></tr>
+<tr><td>Objection or missing person</td><td>Case remains unresolved; baseline and warning remain visible.</td></tr>
+<tr><td>Resolution edited after agreement</td><td>Old votes retained but invalid; all required people must approve the new revision.</td></tr>
+<tr><td>Approver set changed</td><td>Authorized, reasoned policy change invalidates the old agreement.</td></tr>
+<tr><td>Target changed while discussing</td><td>Apply detects conflict, requires rebase and new approvals, and does not partially write.</td></tr>
+<tr><td>Concurrent double acceptance</td><td>One applied result and receipt; retry returns the same result.</td></tr>
+<tr><td>Duplicate candidate / repeated ingest</td><td>One linked case or evidence revision, with retained provenance.</td></tr>
+<tr><td>Deferred / dismissed / reopened</td><td>Reasons and history preserved; no implicit publication or rollback.</td></tr>
+<tr><td>Generic content write tries bypass</td><td>Same approval and membership rules apply across admin, MCP, and other APIs.</td></tr>
+<tr><td>Search beyond 100 records / absent answer</td><td>Expected evidence retrieved; absent or conflicting evidence labeled explicitly.</td></tr>
+<tr><td>Restore and project isolation</td><td>Source revisions, votes, and decision links survive restoration; another project’s content is inaccessible.</td></tr></tbody></table></div><p>Use unit tests for policy and state transitions, database integration tests for transactions/concurrency, and browser tests for named-person agreement. The fixture prototype validates interaction design only; it cannot prove backend security or multi-user correctness.</p></section>
+</main></div><footer>PACT · Project Agent Context Tracker · Plan v0.5 · September 9, 2026. Implementation status is evidence-based; proposed behavior is identified separately.</footer></div></body></html>

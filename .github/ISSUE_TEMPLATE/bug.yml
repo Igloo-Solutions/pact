@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in PACT does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not report security problems here; follow SECURITY.md instead. Leave out private project content, keys and personal data.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open a board\n2. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PACT version
+      description: Shown on the changelog page, or the version in package.json.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it happened
+      options: [Browser, MCP or API from an agent, Worker or email, Installation or upgrade, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      description: Include the error code and correlation ID if PACT showed one.
+      render: text

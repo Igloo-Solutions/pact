@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a change to what PACT does.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What your team is trying to do and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: How it could work. Say whether it affects permissions, approvals or what agents can do.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

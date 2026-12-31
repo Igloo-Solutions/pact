@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PACT — Plan v0.5</title><style>
+    :root {
+      --bg: #f5f2ea;
+      --paper: #fffdf9;
+      --ink: #14212b;
+      --muted: #60707c;
+      --line: #d9d5ca;
+      --teal: #087f7b;
+      --teal-soft: #e4f3f1;
+      --orange: #d9622b;
+      --orange-soft: #fff0e8;
+      --blue: #376d91;
+      --blue-soft: #e9f1f7;
+      --shadow: 0 16px 42px rgba(20, 33, 43, 0.09);
+      --radius: 16px;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(8,127,123,.09), transparent 24rem),
+        radial-gradient(circle at 94% 10%, rgba(217,98,43,.08), transparent 22rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: var(--teal); }
+    code {
+      padding: .12rem .35rem;
+      border: 1px solid #d7e3e1;
+      border-radius: 5px;
+      background: #f1f8f7;
+      font-family: var(--mono);
+      font-size: .88em;
+    }
+    .wrap { width: min(1440px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 72px; }
+    .mast {
+      padding: clamp(26px, 5vw, 54px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255,253,249,.91);
+      box-shadow: var(--shadow);
+    }
+    .kicker, .nav-label, .card-label {
+      color: var(--teal);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    h1 { max-width: 18ch; margin: 8px 0 12px; font-size: clamp(2.2rem, 5.5vw, 4.8rem); line-height: 1; letter-spacing: -.055em; }
+    .lede { max-width: 78ch; margin: 0; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.22rem); }
+    .mast-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: .84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .button.primary { border-color: var(--teal); background: var(--teal); color: white; }
+    .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 26px; }
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,253,249,.88);
+      box-shadow: 0 9px 26px rgba(20,33,43,.06);
+    }
+    .nav-label { margin: 4px 8px 8px; color: var(--muted); }
+    .sidebar a {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .84rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .sidebar a:hover, .sidebar a:focus-visible { background: var(--teal-soft); color: var(--teal); outline: none; }
+    main { min-width: 0; }
+    section {
+      margin-bottom: 18px;
+      padding: clamp(22px, 3vw, 34px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,253,249,.93);
+      box-shadow: 0 8px 26px rgba(20,33,43,.055);
+      scroll-margin-top: 16px;
+    }
+    h2 { margin: 0 0 8px; font-size: clamp(1.45rem, 2.7vw, 2.2rem); line-height: 1.16; letter-spacing: -.03em; }
+    h3 { margin: 0 0 7px; font-size: 1.04rem; line-height: 1.3; }
+    .intro { max-width: 82ch; margin: 0 0 20px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .card p, .card ul { margin: 0; color: var(--muted); font-size: .9rem; }
+    .card-label { display: block; margin-bottom: 5px; }
+    .callout { margin-top: 18px; padding: 14px 16px; border-left: 4px solid var(--teal); background: var(--teal-soft); color: #31535a; }
+    .callout.warn { border-left-color: var(--orange); background: var(--orange-soft); color: #724228; }
+    .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .flow-step { position: relative; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+    .flow-step:not(:last-child)::after { content: "→"; position: absolute; right: -8px; top: 50%; z-index: 2; color: var(--orange); font-weight: 900; transform: translate(50%, -50%); }
+    .flow-step b { display: block; margin-bottom: 4px; }
+    .flow-step span { color: var(--muted); font-size: .82rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; background: var(--paper); font-size: .86rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f2f0ea; color: var(--muted); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--ink); font-weight: 750; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+    .badge.write { background: var(--orange-soft); color: var(--orange); }
+    .tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tree-group { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+    .tree-group ul { margin: 8px 0 0; padding-left: 1.1rem; color: var(--muted); font-size: .86rem; }
+    .skill { display: grid; grid-template-columns: minmax(150px, .7fr) 1.3fr; gap: 14px; }
+    .skill + .skill { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .skill-name { font-family: var(--mono); color: var(--teal); font-weight: 800; font-size: .83rem; overflow-wrap: anywhere; }
+    .skill p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .checklist { columns: 2; column-gap: 34px; margin: 0; padding-left: 1.2rem; color: var(--muted); }
+    .checklist li { break-inside: avoid; margin-bottom: 7px; }
+    footer { padding: 16px 4px 0; color: var(--muted); font-size: .78rem; }
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; columns: 2; }
+      .nav-label { column-span: all; }
+      .grid.three, .tree { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: 1fr 1fr; }
+      .flow-step::after { display: none; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: calc(100vw - 18px); max-width: calc(100vw - 18px); padding-top: 9px; }
+      .mast { border-radius: 14px; }
+      .mast, .sidebar, main, section { min-width: 0; max-width: 100%; }
+      .mast, section { padding: 22px 18px; }
+      h1 { font-size: clamp(2rem, 11vw, 3rem); }
+      .lede, .card, .skill, td { overflow-wrap: anywhere; }
+      .grid, .grid.three, .tree, .flow { grid-template-columns: 1fr; }
+      .skill { grid-template-columns: 1fr; gap: 4px; }
+      .checklist { columns: 1; }
+      .sidebar { columns: 1; }
+    }
+    @media print {
+      body { background: white; }
+      .wrap { width: 100%; padding: 0; }
+      .mast, section { box-shadow: none; break-inside: avoid; }
+      .sidebar { display: none; }
+      .layout { display: block; }
+    }
+
+[hidden]{display:none!important} :focus-visible{outline:3px solid #d9622b;outline-offset:3px} .status{font-weight:750;color:#087f7b} .table-wrap{margin:16px 0} .flow{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}</style></head><body><div class="wrap">
+<header class="mast"><div class="kicker">Current product plan · September 9, 2026</div><h1>PACT — Plan v0.5</h1><p class="lede">Agreed project context and task execution for people and agents. Capture evidence, reconcile decisions, and manage delivery through an editable board and scoped MCP.</p><nav class="mast-links" aria-label="Related documents"><a class="button" href="PACT-Blueprint.html">Full blueprint</a><a class="button" href="PACT-Plan.html">Current plan</a><a class="button" href="PACT-Technical-Breakdown.html">Implementation</a><a class="button" href="PACT-Tasks-FSD.html">Task module FSD</a><a class="button primary" href="PACT-Example-Wiki.html">Explore example wiki</a><a class="button" href="SOURCE-MATERIAL.md">Presentation</a></nav></header>
+<div class="layout"><aside class="sidebar" aria-label="Document navigation"><div class="nav-label">In this document</div><a href="#product">The product</a>
+<a href="#baseline">Implementation baseline</a>
+<a href="#truth">What counts as current</a>
+<a href="#workflow">The daily workflow</a>
+<a href="#reconciliation">Reconciliation: agree on a way forward</a>
+<a href="#ownership">Ownership and review load</a>
+<a href="#tasks">Tasks and agent-managed boards</a>
+<a href="#scope">Scope and architecture</a>
+<a href="#delivery">Build sequence and evidence gates</a>
+<a href="#success">Pilot scorecard</a>
+<a href="#example">Use PACT to plan PACT</a>
+<a href="#acceptance">Acceptance scenarios and boundaries</a></aside><main id="document-content">
+<section id="product"><h2>The product</h2><p>PACT keeps the team’s agreed project context current. Meetings and documents become source-linked updates that people review; the approved context is available through a wiki and connected agents. The same application also holds task execution state, with an editable table for people and scoped operations for agents. Approved context and task state remain distinct records with distinct permissions.</p><p>The pilot focuses on one feature area within one project. Its useful output is a trustworthy answer to “what have we agreed, why, and what is still unresolved?” Each answer identifies approved record revisions and supporting evidence. The task board answers who owns the work, its status and priority, and when it is due or next reviewed.</p><div class="callout">The operating promise: the next person can retrieve the agreed change without reconstructing the meeting. Benefits depend on capturing important decisions and keeping review manageable.</div></section>
+<section id="baseline"><h2>Implementation baseline</h2><p>Use the upstream wiki foundation application as the implementation foundation: Next.js, Payload CMS, Postgres, and hosted MCP in one application. One deployment binds to one project database. Install an empty instance by default; migrating existing knowledge or tasks is optional. Project identity, members and integrations belong in that instance’s configuration and database. Shared application functions enforce read, review, and publication rules for every client.</p><div class="table-wrap"><table><thead><tr><th>Capability</th><th>Status</th><th>Remaining validation or work</th></tr></thead><tbody><tr><td>Wiki, CMS, hosted MCP, source text capture, content versions</td><td>Present in inspected pilot code</td><td>Exercise a repeatable two-user flow against an actual deployment.</td></tr>
+<tr><td>Proposals and publication</td><td>Building blocks present</td><td>Complete before/after edits, revision checks, approval receipts, and consistent policy across write paths.</td></tr>
+<tr><td>Search and answers</td><td>Basic retrieval present</td><td>Search the complete eligible corpus, improve matching, return citations and explicit gaps, evaluate fresh-session answers.</td></tr>
+<tr><td>Conflict detection and group reconciliation</td><td>Planned workflow</td><td>Existing reconciliation contains a project-specific check. Add a general conflict queue and explicit group agreement.</td></tr>
+<tr><td>Integrated tasks, custom-column board, task MCP, cadence and GitHub links</td><td>Specified, not implemented</td><td>Deliver work packages T0 through T7 in the task FSD; validate each before claiming availability.</td></tr><tr><td>Original-file capture, advanced design integration and project provisioning</td><td>Separately scoped</td><td>Existing artifact and approved-context links are sufficient for the task pilot.</td></tr></tbody></table></div><p>The context baseline was inspected September 5, 2026 and task-related collections and key authentication were rechecked September 9. Deployed behavior and adoption have not been verified. The example wiki is a fictional interactive prototype, not a database-backed deployment.</p></section>
+<section id="truth"><h2>What counts as current</h2><div class="table-wrap"><table><thead><tr><th>State</th><th>Meaning</th><th>Default presentation</th></tr></thead><tbody><tr><td>Evidence</td><td>Material supplied by a person or connector; stored with identity, source metadata, and a stable revision.</td><td>Cite what the source says. It does not automatically establish an agreed requirement.</td></tr>
+<tr><td>Proposed change</td><td>An interpretation or requested update awaiting review.</td><td>Show separately from approved context, with a real diff and cited evidence.</td></tr>
+<tr><td>Approved context</td><td>An authorized decision applied to a specific record revision.</td><td>Default wiki and agent answer; includes provenance, approver information, and conflict notices.</td></tr>
+<tr><td>Superseded or rejected</td><td>Earlier context or a proposal that was not accepted.</td><td>Retained in history; excluded from default current answers.</td></tr></tbody></table></div><p>Newest evidence is not automatically the current plan. Competing approved statements create an unresolved conflict instead of silently choosing the last timestamp. Publication state is separate from visibility: private project members may read approved content without making it public.</p><p>PACT owns agreed intent, project decisions and task execution state in scope. Its wiki owns approved requirements; its task module owns assignment, status, priority and cadence. GitHub owns code and PR state; Figma owns editable designs. A PACT artifact pin identifies a chosen design snapshot. Reports label pending proposals, missing evidence, and unresolved conflicts.</p></section>
+<section id="workflow"><h2>The daily workflow</h2><div class="flow"><div class="flow-step"><b>Capture</b><span>Organizer supplies meeting text or a document. Store evidence before interpreting it.</span></div><div class="flow-step"><b>Propose</b><span>Agent or person identifies a bounded edit with the source passage and affected record.</span></div><div class="flow-step"><b>Review</b><span>Routine update goes to one reviewer. Conflicting ideas go to reconciliation.</span></div><div class="flow-step"><b>Apply</b><span>Validate agreement and base revision, write the change and decision receipt together.</span></div><div class="flow-step"><b>Share</b><span>Wiki and fresh agent sessions retrieve the same approved context and outstanding questions.</span></div></div><p>Capture should fit the meeting organizer’s existing work. Start with extracted text and retain extraction metadata. Original-file upload is a separately tracked capability; never claim original bytes were preserved when only converted text was received. Repeated capture is idempotent; corrected evidence creates a revision.</p></section>
+<section id="reconciliation"><h2>Reconciliation: agree on a way forward</h2><p>The review area has two queues: ordinary proposed updates and conflicts requiring shared agreement. A conflict can be reported by a person, found by a deterministic check, or suggested by an agent. Automated findings are possible conflicts until triaged; the product does not promise complete automatic detection.</p><p>Each case holds the question to resolve, competing statements and source revisions, affected records, practical impact, a facilitator, required approvers, a due or review date, and the next action. Related findings are grouped into the same case. Show who is waiting on whom and how long the case has been open.</p><div class="flow"><div class="flow-step"><b>Triage</b><span>Confirm the conflict, assign its owner, and identify the people whose agreement is required.</span></div><div class="flow-step"><b>Discuss</b><span>Compare cited positions asynchronously or prepare a meeting agenda from the case.</span></div><div class="flow-step"><b>Propose resolution</b><span>Attach the meeting source and write exact decision wording plus affected-record diffs.</span></div><div class="flow-step"><b>Collect agreement</b><span>Each required person approves that resolution revision or records an objection.</span></div><div class="flow-step"><b>Apply & close</b><span>After valid agreement, apply once and link the new record, evidence, approvals, and prior version.</span></div></div><div class="table-wrap"><table><thead><tr><th>Situation</th><th>Decision rule</th><th>Effect on current context</th></tr></thead><tbody><tr><td>Routine proposal</td><td>One authorized reviewer accepts a specific proposed revision.</td><td>Only the accepted patch is applied; source and previous record revision remain available.</td></tr>
+<tr><td>Conflicting requirements or ideas</td><td>At least two distinct named human approvers; all required approvers explicitly agree to the same resolution revision.</td><td>The prior approved record remains current with a conflict notice until application succeeds. If no approved baseline exists, show unresolved.</td></tr>
+<tr><td>Objection or missing agreement</td><td>An objection blocks approval; silence, meeting attendance, and an agent summary do not count as agreement.</td><td>Stay open, revise, or defer with an owner and review date. No automatic acceptance.</td></tr>
+<tr><td>Changed resolution or affected record</td><td>A changed resolution invalidates prior approvals. A changed target revision requires rebase and renewed review.</td><td>Do not apply a stale patch. Preserve the earlier votes and reasons in history.</td></tr>
+<tr><td>Unresolvable or incorrectly flagged conflict</td><td>Facilitator records deferral, duplicate linkage, or dismissal with a reason; affected owners can reopen.</td><td>Administrative closure cannot amend the approved plan or bypass the agreement rule.</td></tr></tbody></table></div><p>Named people can review, reconcile and approve through their local agent over MCP. Approval requires an explicit wiki:approve grant on a key sponsored by that reviewer and their instruction for the current resolution. Agents cannot approve for another person or enable their own delegation. Decision history and application evidence retain the reviewer, credential and agent; several agents for one reviewer count as one person. Preparation or task completion alone never approves a resolution.</p><p>Default conflict policy is unanimity among the named required approvers, with at least two distinct people. Product and engineering are a useful starting pair; include design, QA, or another affected owner when needed. Participants may comment without being required approvers. The facilitator coordinates and cannot approve for another person.</p><p>The approver list is set during triage and frozen once approval begins. Changes require a recorded reason, authorization by the project decision owner, a new policy revision, and renewed agreement. Substitutions cannot silently remove an objection. Unresolved disputes escalate to the project decision owner to organize further discussion or an explicit authority change; no implicit majority or tie-break rule exists in the pilot.</p><div class="callout">A meeting is a way to reach a decision. Its transcript is evidence; a meeting summary is a proposed resolution. Neither substitutes for each required person’s explicit agreement.</div></section>
+<section id="ownership"><h2>Ownership and review load</h2><div class="table-wrap"><table><thead><tr><th>Role</th><th>Responsibility</th></tr></thead><tbody><tr><td>Meeting organizer / contributor</td><td>Capture relevant evidence by the next business day; identify affected context.</td></tr>
+<tr><td>Routine reviewer and backup</td><td>Accept, edit, reject, or route a proposal to reconciliation.</td></tr>
+<tr><td>Conflict facilitator</td><td>Maintain a decision-ready case, agenda, owner, due date, and follow-up; avoid duplicate meetings.</td></tr>
+<tr><td>Required approvers</td><td>Approve the exact resolution or explain the objection. Agreement cannot be delegated to an agent.</td></tr>
+<tr><td>Project decision owner</td><td>Maintain decision authority and reviewer assignments; address overdue or stuck cases transparently.</td></tr></tbody></table></div><p>An owner and next action are mandatory for active cases. Deferral includes a reason and review date. Inbox age is visible in the wiki and agent overview. Expiry never becomes acceptance. Use asynchronous agreement for straightforward cases; meet when actual discussion is needed.</p></section>
+<section id="tasks"><h2>Tasks and agent-managed boards</h2><p>Build task tracking inside PACT using the existing Next.js/Payload/Postgres application. The required workflow runs without a paid software activation or seat entitlement. Keep Neon as the preferred database and Railway for the application and scheduled processing. A database change requires a demonstrated limitation or compelling measured benefit.</p><div class="table-wrap"><table><thead><tr><th>Capability</th><th>Required behavior</th></tr></thead><tbody><tr><td>Board and fields</td><td>Login, editable task table, status/person/date/priority/type columns, administrator-defined typed fields, saved shared views, filtering, sorting, grouping and a task detail drawer.</td></tr><tr><td>Work and updates</td><td>Bugs, features, requests and to-dos; comments and activity; archive/restore; due and review dates; simple recurring tasks and in-app notifications.</td></tr><tr><td>Agents</td><td>Discover schema, paginate, create, assign, update, comment and export within granted boards. Share authorization, validation and concurrency rules with the browser. Revoke credentials effectively.</td></tr><tr><td>Context and artifacts</td><td>Pin approved PACT record revisions and link GitHub/Figma artifacts. A newer approved revision prompts explicit adoption; a draft does not become task authority.</td></tr><tr><td>GitHub</td><td>Start with manual issue/PR links. An optional signed webhook rule can move a driving PR's task from In progress to In review. No automatic Done or requirement publication.</td></tr><tr><td>Ownership</td><td>Ordinary task edits require task rights. Requirement changes retain PACT review and named-human agreement rules. Task credentials cannot cast approval votes.</td></tr></tbody></table></div><p>One project deployment starts with one board and may add boards within that project. A focused pilot excludes formulas, mirrored columns, Gantt, resource planning, native task uploads, full two-way issue sync and arbitrary workflow scripts. The detailed contract, defaults, delivery packages and acceptance tests are in the <a href="PACT-Tasks-FSD.html">task FSD</a>.</p><div class="callout">The baseline API-key scope behavior must be corrected before shared task-agent writes. Reusing login and MCP reduces setup work; it does not supply an implemented task grid or secure task permissions automatically.</div></section>
+<section id="scope"><h2>Scope and architecture</h2><ul><li>Keep one application and one project database for the first team workflow. Add shared policy functions inside the application before considering new services.</li><li>Reuse Sources, Records, change proposals, discussion items, relations, and versions. Add structured resolution and approval records where independent identity and concurrency require them. Add separate task, board, field, view, activity and schedule collections with common policy functions.</li><li>Begin with Current project, Tasks, Sources, Review & reconciliation, and Changes. A broad content taxonomy is not a prerequisite.</li><li>Provide a browser review path for participants who do not use an agent client. Ordinary capture credentials must not grant unrestricted publication.</li><li>Defer a registry, cross-project picker, automatic provisioning, separate API service, generalized extraction workers, semantic conflict engine, and integrations beyond the bounded task/GitHub scope until measured needs justify them.</li><li>Keep scoped identity, recoverable evidence, historical revisions, and transactional application in the first implementation. Infrastructure simplicity does not remove these correctness requirements.</li></ul></section>
+<section id="delivery"><h2>Build sequence and evidence gates</h2><div class="table-wrap"><table><thead><tr><th>Gate</th><th>Scope</th><th>Exit evidence</th></tr></thead><tbody><tr><td>A · Shared context</td><td>Reproduce the upstream wiki foundation baseline with one project, separate credentials, and a small fixture.</td><td>Two people retrieve the same approved record ID and revision through wiki and MCP.</td></tr>
+<tr><td>B · Reviewed change</td><td>Capture a meeting; propose a complete diff; accept or reject; publish with a receipt.</td><td>A fresh agent session cites the accepted revision. Retries apply once. Stale approvals cannot publish.</td></tr>
+<tr><td>C · Reconciliation</td><td>One conflict, its competing sources, a meeting record, and agreement from two named people.</td><td>One approval is insufficient; objections remain visible; editing the resolution resets agreement; current context changes only after valid approval and apply.</td></tr>
+<tr><td>T · Task delivery</td><td>After shared identity is reliable, build the table and task MCP, then pinned context, cadence, bounded GitHub events and migration/restore tooling.</td><td>FSD T0 through T7 and AT-01 through AT-25 supply the evidence. Task mutations preserve approved-context policy.</td></tr><tr><td>D · Team usefulness</td><td>One project and feature area; product, engineering, and design or QA; a two-week evaluation after B and C work and the selected task-pilot gates pass.</td><td>Measure decision coverage, answer quality, review effort, and backlog age against a baseline.</td></tr>
+<tr><td>E · Reuse and expansion</td><td>Clean second deployment, then the next observed need.</td><td>Instance facts live in the database. Extend the validated task/context deployment with advanced artifact handling or external tracker synchronization only when needed.</td></tr></tbody></table></div></section>
+<section id="success"><h2>Pilot scorecard</h2><p>Select one project, one feature area, and three participants representing product, engineering, and design or QA. Name the routine reviewer, conflict facilitator, and a backup. Time representative questions using today’s workflow before the evaluation. Treat these targets as hypotheses, not demonstrated results.</p><div class="table-wrap"><table><thead><tr><th>Measure</th><th>Starting target</th></tr></thead><tbody><tr><td>Decision coverage</td><td>At least 90% of independently identified in-scope decisions captured by the next business day.</td></tr>
+<tr><td>Answer quality</td><td>At least 9 of 10 known-answer questions cite the expected approved record and source; evaluate unknown and conflicting cases separately.</td></tr>
+<tr><td>Time to current answer</td><td>Median below two minutes and better than the baseline, measured in fresh agent sessions or the wiki.</td></tr>
+<tr><td>Review effort</td><td>Median below five minutes for ordinary proposals from a meeting; track conflict discussion time separately.</td></tr>
+<tr><td>Backlog</td><td>No unowned active case. Routine reviews within two business days; conflicts have an agreed due date and explicit next action.</td></tr>
+<tr><td>Reconciliation correctness</td><td>One real or fixture conflict exercises two-person agreement, an objection, and a revision that invalidates approvals.</td></tr>
+<tr><td>Task usefulness</td><td>Each role edits the board without administrative UI assistance. Browser and agent task IDs/versions match; no unauthorized edits or duplicate scheduled tasks occur in tested scenarios.</td></tr><tr><td>Publication integrity</td><td>Zero unapproved changes or double applications in exercised scenarios.</td></tr></tbody></table></div><p>If capture or review is too expensive, reduce extraction scope. If answers fail, fix retrieval and status handling. If disagreements stall, improve ownership and the decision process. Enable the bounded GitHub task rule only after task permissions and replay handling pass their gates.</p></section>
+<section id="example"><h2>Use PACT to plan PACT</h2><p>Use PACT itself as the example project. The clickable example wiki shows an overview, competing ideas, meeting evidence, a proposed resolution, named approvals, a decision receipt, and a refreshed current-context answer. All example participants, statements, dates, and approvals are explicitly fictional.</p><p>The example is a disposable design aid whose simulated changes reset on reload. The planning documents remain authoritative for this design exercise. After the workflow is validated, create a separate PACT deployment using the reusable upstream wiki foundation application and deliberately ingest the approved PACT plan as its starting evidence. Only then is PACT genuinely managing PACT in a shared database.</p><div class="callout"><a href="PACT-Example-Wiki.html">Open the example wiki</a> · Try applying with only one approval, edit an approved resolution, and see how the current record stays unchanged until agreement is complete.</div></section>
+<section id="acceptance"><h2>Acceptance scenarios and boundaries</h2><ul><li>The task board works through login without an agent or paid entitlement; scoped agents perform the same authorized work through MCP.</li><li>Custom fields, task versions, idempotent writes, notifications, recurrence and GitHub replay follow the task FSD. A task edit never changes an approved requirement implicitly.</li><li>Two independent users retrieve the same approved revision; a draft or archived record never silently becomes current.</li><li>Conflicting sources are retained and linked. A possible conflict remains a suggestion until triaged. Duplicate findings enrich the existing case.</li><li>A transcript inventing or joking about a date cannot change the milestone without the required decision.</li><li>One of two required approvals, attendance without approval, or a recorded objection cannot publish a resolution.</li><li>Changing the proposal, target base revision, or required-approver policy invalidates the applicable approvals. Concurrent acceptance applies once.</li><li>Rejecting, dismissing, deferring, or reopening a case retains evidence and decision history. Reopening creates follow-up work without rolling back approved context silently.</li><li>An agent can surface evidence and suggest a resolution but cannot cast a human approval. All mutation paths enforce the same policy.</li><li>Unavailable MCP, incomplete sources, and missing query results are explicit gaps. The system never presents private chat memory as a confirmed portal answer.</li><li>Only project members can access private content. Restoration preserves source revisions, approval receipts, and record links.</li><li>Search includes relevant records beyond the existing 100-document scan boundary. Original-file preservation is tested separately from text capture.</li></ul><p>Known limits: unrecorded conversations remain outside PACT; source assertions can be wrong; conflict detection is incomplete; reviewers may disagree. Visibility, traceability, and a workable decision process make those limits manageable.</p></section>
+</main></div><footer>PACT · Project Agent Context Tracker · Plan v0.5 · September 9, 2026. Implementation status is evidence-based; proposed behavior is identified separately.</footer></div></body></html>
