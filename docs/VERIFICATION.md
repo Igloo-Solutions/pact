@@ -32,6 +32,8 @@ npm run verify:reuse
 docker build -t pact:local-review .
 ```
 
+The [sample project](../README.md#try-it-in-one-command) is separate from this fixture. It fills an empty local database named `pact_demo` with fictional work and is for looking around, not for tests. `compose.demo.yaml` runs it from the runtime image; `npm run seed:demo` does the same against a migrated local database when `PACT_DEMO_PASSWORD` is set.
+
 Inspect these scripts before running them in a new environment. Benchmarking requires the explicit synthetic fixture setting and a running application. Restore/reuse scripts are restricted to the named local Docker container; they retain the created rehearsal databases. Keep jobs and outbound effects off.
 
 ## Acceptance coverage

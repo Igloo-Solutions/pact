@@ -12,7 +12,7 @@ import { Avatar } from "./Avatar";
 import { useWorkspace } from "./workspace-data";
 import { api, operationKey } from "./api";
 import { ContextClient } from "./ContextClient";
-import { agreement, actorName, latestVote, personName, type Member, type People, type Proposal } from "./people";
+import { agreement, decisionSettled, actorName, latestVote, personName, type Member, type People, type Proposal } from "./people";
 import { formatDate, proposalStateLabel, taskPriorityLabel } from "@/lib/labels";
 import { paramFlag, paramNumber, useViewParams } from "@/lib/view-params";
 import { changeSummary } from "@/lib/text-diff";
@@ -154,7 +154,7 @@ function ChangeRow({ proposal: p, summary, people, me, biggest }: {
     // The bar says at a glance how much of the document moves, against the largest change on the page.
     const width = (n: number) => `${Math.max(n > 0 ? 6 : 0, Math.round((n / biggest) * 100))}%`;
     const stop = (e: React.MouseEvent | React.KeyboardEvent) => e.stopPropagation();
-    const tasks = p.tasks ?? [], blockedCount = tasks.filter(t => t.blocking !== false).length;
+    const tasks = p.tasks ?? [], blockedCount = decisionSettled(p) ? 0 : tasks.filter(t => t.blocking !== false).length;
     return <>
         <tr className={`change-row is-${p.state}`} onClick={() => { if (!window.getSelection()?.toString()) router.push(href); }} aria-label={p.title}>
             <td className="col-change sticky-title">

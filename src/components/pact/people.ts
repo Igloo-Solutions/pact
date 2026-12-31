@@ -19,6 +19,8 @@ export const actorName=(people:People,actor:string|null|undefined)=>{if(!actor)r
 export const onRevision=(p:Proposal,v:Vote)=>v.revision===p.revision&&v.policy_revision===p.policy_revision&&v.base_revision===p.base_revision;
 /** What one person has said about the wording as it stands now. */
 export const latestVote=(p:Proposal,userId:string)=>p.votes.filter(v=>v.user_id===userId&&onRevision(p,v)).at(-1);
+/** Nothing waits on a decision that is over: its tasks are only related work. */
+export const decisionSettled=(p:Pick<Proposal,"state">)=>!["draft","open","deferred"].includes(p.state);
 /** Where a change stands with the people who have to agree to it. */
 export function agreement(p:Proposal){
     const named=p.approvers.length>0;

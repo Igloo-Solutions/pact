@@ -1,6 +1,6 @@
 # Private R2 storage for POCs
 
-Account and bucket are not selected. The user requested configuration preparation and local testing, not cloud provisioning. No Cloudflare resource or credential has been created.
+Hosted PACT instances keep prototype files and task attachments in a private Cloudflare R2 bucket. Each instance needs its own bucket and credential. For work on your own computer, use [local storage](#local-testing) instead.
 
 ## Connect an instance
 
@@ -17,7 +17,7 @@ R2_ACCESS_KEY_ID=<server-secret>
 R2_SECRET_ACCESS_KEY=<server-secret>
 ```
 
-These are placeholders, not account facts or live credentials. R2's S3 API uses region `auto`; the adapter uses AWS SDK v3 with the configured HTTPS R2 endpoint. See Cloudflare's [SDK configuration](https://developers.cloudflare.com/r2/examples/aws/aws-sdk-js-v3/), [bucket creation](https://developers.cloudflare.com/r2/buckets/create-buckets/) and [scoped credentials](https://developers.cloudflare.com/r2/api/tokens/).
+Replace each placeholder with your own value. R2's S3 API uses region `auto`; the adapter uses AWS SDK v3 with the configured HTTPS R2 endpoint. See Cloudflare's [SDK configuration](https://developers.cloudflare.com/r2/examples/aws/aws-sdk-js-v3/), [bucket creation](https://developers.cloudflare.com/r2/buckets/create-buckets/) and [scoped credentials](https://developers.cloudflare.com/r2/api/tokens/).
 
 No presigned URLs, public bucket or R2 CORS policy is needed for this implementation. Browser and CLI transfers pass through PACT, which revalidates access on each request. Previews use one-hour, version-scoped PACT bearer links, not R2 URLs, and are served from `POC_PREVIEW_ORIGIN` when one is configured. Redact their paths from hosting access logs. Size limits are enforced there. Do not distribute the R2 credential to designers or MCP clients.
 
@@ -36,6 +36,6 @@ Back up both the PostgreSQL manifests and the object store. A database-only rest
 
 Objects use `poc-files/<first-two-hash-characters>/<sha256>`. They are immutable and may be shared by many versions. Failed or stale uploads can leave unreferenced objects. Do not delete objects merely because they are old, or enable automatic expiration over this prefix. Version retention and garbage collection require reference-aware tooling that is not included yet. Removing a task attachment hides it and keeps its object, since another attachment or POC version may share the same hash. The read-only storage inventory counts retained POC versions and attachments still on a task as references; a removed attachment's object becomes a cleanup candidate only when nothing else references it. Erasing such an object needs an operator-authorized cleanup with check-ins stopped and a backup retention decision.
 
-Observe bucket storage growth, transfer errors, request duration and application upload concurrency. The code limits individual bundles, but does not yet enforce a total per-instance storage quota. Check current Cloudflare usage/pricing before selecting a production plan; no cost or entitlement was assumed here.
+Observe bucket storage growth, transfer errors, request duration and application upload concurrency. The code limits individual bundles, but does not yet enforce a total per-instance storage quota. Check current Cloudflare usage/pricing before selecting a production plan; this guide assumes no particular cost or allowance.
 
 The local tests establish adapter behavior through the filesystem backend. Successful R2 authentication, conditional writes, exact content retrieval and hosted performance remain acceptance checks after account configuration.

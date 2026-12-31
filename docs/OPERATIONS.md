@@ -1,6 +1,6 @@
 # Operating PACT
 
-POC files now live outside PostgreSQL. Configure [private R2 storage](R2-STORAGE.md) before hosted POC use and follow the [checkout/check-in workflow](POC-WORKFLOW.md). A database-only backup is insufficient once POC versions exist. The September 11 configuration work did not create a Cloudflare account or bucket.
+POC files live outside PostgreSQL. Configure [private R2 storage](R2-STORAGE.md) before hosted POC use and follow the [checkout/check-in workflow](POC-WORKFLOW.md). A database-only backup is insufficient once POC versions exist.
 
 ## Configuration and local setup
 

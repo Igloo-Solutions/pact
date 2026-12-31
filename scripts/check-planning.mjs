@@ -11,7 +11,7 @@ const exists = (file) => fs.access(new URL(file, root)).then(() => true, () => f
 // The public repository leaves out the private execution record, gap register and planning archive.
 // They are checked wherever they are present.
 const privateOnly = ['docs/EXECUTION.md', 'docs/GAPS.md', 'docs/planning/archive/PACT-Platform-Upgrade-Plan-v0.2.md', 'docs/planning/archive/PACT-Platform-Upgrade-Plan-v0.2.html'];
-const files = ['README.md', 'AGENTS.md', 'START-HERE.md', 'SECURITY.md', 'CONTRIBUTING.md', 'docs/INSTANCE-SETUP.md', 'docs/OPERATIONS.md', 'docs/VERIFICATION.md', 'docs/architecture/platform.md'];
+const files = ['README.md', 'AGENTS.md', 'START-HERE.md', 'SECURITY.md', 'CONTRIBUTING.md', 'docs/README.md', 'docs/INSTANCE-SETUP.md', 'docs/OPERATIONS.md', 'docs/VERIFICATION.md', 'docs/architecture/platform.md'];
 for (const file of privateOnly) if (await exists(file)) files.push(file);
 for (const name of await fs.readdir(planning)) {
   if (/\.(md|html)$/.test(name)) files.push('docs/planning/' + name);

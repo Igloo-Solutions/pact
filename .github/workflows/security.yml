@@ -76,6 +76,15 @@ jobs:
           docker run --rm --network host -e DATABASE_URL -e PACT_SESSION_SECRET -e API_KEY_PEPPER -e WIKI_PUBLIC_ORIGIN -e PACT_JOBS_ENABLED -e PACT_EXTERNAL_EFFECTS_ENABLED pact-audit:ci npm run migrate
           docker run --rm --network host -e DATABASE_URL -e PACT_SESSION_SECRET -e API_KEY_PEPPER -e WIKI_PUBLIC_ORIGIN -e PACT_JOBS_ENABLED -e PACT_EXTERNAL_EFFECTS_ENABLED pact-audit:ci npm run migrate
           docker image inspect pact-audit:ci --format 'Runtime image bytes: {{.Size}}'
+      - name: Start the sample project from the README
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker compose -f compose.demo.yaml logs --tail 40; docker compose -f compose.demo.yaml down --volumes' EXIT
+          docker tag pact-audit:ci pact-demo
+          docker compose -f compose.demo.yaml up --detach --no-build
+          curl --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:4322/ready
+          curl --fail --silent --show-error --output /dev/null -H 'Origin: http://localhost:4322' -H 'Content-Type: application/json' --data '{"email":"maya@juniper.example","password":"juniper-sample-only"}' http://localhost:4322/api/users/login
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: .nvmrc

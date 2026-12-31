@@ -12,6 +12,12 @@ export type ReleasePage = { currentVersion: string; currentCommit: string | null
 
 /** Append reviewed entries. A released version's wording is immutable. No instance status belongs here. */
 export const RELEASES: ReleaseDefinition[] = [{
+    version: "0.41.0", title: "A sample project to try PACT with",
+    changes: [
+        { type: "added", text: "Operators: one command starts PACT on your own computer with a made-up online plant shop, so you can look around before setting up a real workspace. It includes a decision waiting for you, shared boards, milestones and a prototype. The README has the command." },
+        { type: "fixed", text: "Once a decision is applied or turned down, the tasks linked to it are shown as linked work instead of still being counted as blocked." },
+    ],
+}, {
     version: "0.40.1", title: "Sign-in page stays out of search results",
     changes: [
         { type: "fixed", text: "The sign-in page asks search engines not to list it and names its own address as the only one, taken from the workspace's configured public address." },

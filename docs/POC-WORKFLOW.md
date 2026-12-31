@@ -1,6 +1,6 @@
 # POC checkout and check-in
 
-Direction confirmed September 11, 2026. This implements the user's replacement for the earlier deferred design-editing proposal. POCs are flexible working material. Approved wiki requirements retain their existing strict review policy.
+A POC is a design prototype: a whole folder of files that a person or agent checks out, edits locally and checks in as a new version. POCs are flexible working material and need no approval. Agreed wiki documents keep their own review rules.
 
 ## Everyday workflow
 

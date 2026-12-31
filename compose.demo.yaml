@@ -1,0 +1,70 @@
+# Try PACT with a made-up project. Everything here is for your own computer only:
+#
+#   docker compose -f compose.demo.yaml up --build
+#
+# Then open http://localhost:4322 and sign in as maya@juniper.example with the password juniper-sample-only.
+# Remove it all again with: docker compose -f compose.demo.yaml down --volumes
+#
+# The secrets below are public. Never use this file, or them, for a real project; see "Host it for a team" in README.md.
+name: pact-demo
+x-pact: &pact
+  image: pact-demo
+  # Shares the database's network, so PACT sees a local database and may keep files in a local folder.
+  network_mode: service:database
+  environment: &settings
+    DATABASE_URL: postgresql://pact:pact-demo-only@127.0.0.1:5432/pact_demo
+    PACT_SESSION_SECRET: public-demo-session-secret-never-for-real-use
+    API_KEY_PEPPER: public-demo-key-pepper-never-for-real-use
+    WIKI_PUBLIC_ORIGIN: http://localhost:4322
+    PORT: "4322"
+    PACT_DEMO_PASSWORD: juniper-sample-only
+    PACT_JOBS_ENABLED: "true"
+    PACT_EXTERNAL_EFFECTS_ENABLED: "false"
+    PACT_WORKER_INTERVAL_SECONDS: "15"
+    POC_STORAGE_DRIVER: local
+    POC_LOCAL_STORAGE_DIR: /tmp/pact-demo-files
+    POC_ALLOW_LOCAL_PREVIEW: "true"
+  volumes:
+    - files:/tmp/pact-demo-files
+services:
+  database:
+    image: postgres:17-alpine
+    ports:
+      - "127.0.0.1:4322:4322"
+    environment:
+      POSTGRES_USER: pact
+      POSTGRES_PASSWORD: pact-demo-only
+      POSTGRES_DB: pact_demo
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pact -d pact_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  setup:
+    <<: *pact
+    build: .
+    # A new volume belongs to root; hand it to the unprivileged user PACT runs as, then switch to that user.
+    user: root
+    command: ["sh", "-c", "chown node:node /tmp/pact-demo-files && su node -s /bin/sh -c 'npm run migrate && npm run seed:demo'"]
+    depends_on:
+      database:
+        condition: service_healthy
+  web:
+    <<: *pact
+    depends_on: &ready
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4322/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  worker:
+    <<: *pact
+    command: ["npm", "run", "worker"]
+    depends_on: *ready
+volumes:
+  database:
+  files:

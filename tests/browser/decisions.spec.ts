@@ -106,6 +106,11 @@ test("the Decisions table names the work a decision blocks, and links to it", as
     await expect(page.locator(".blocked-work")).toContainText("1 task blocked");
     await expect(page.locator(".blocked-work")).toContainText(made.blocked);
     await expect(page.locator(".blocked-work")).toContainText("not blocked");
+    // Once it is agreed and applied nothing waits on it, so the same tasks read as linked work.
+    await page.getByRole("button", { name: "I approve", exact: true }).click();
+    await expect(page.locator(".blocked-work")).toContainText("Linked work");
+    await expect(page.locator(".blocked-work")).toContainText(made.blocked);
+    await expect(page.locator(".blocked-work")).not.toContainText("blocked");
 });
 
 /** The change itself reads as a document with the edits marked, or as a source diff, and a facilitator

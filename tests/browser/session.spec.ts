@@ -19,7 +19,7 @@ test("month-long cookies renew during activity, survive reopening, and stay revo
     // Reopening the browser with its existing cookie must not ask for another login.
     const reopened = await browser.newContext({ storageState: await page.context().storageState() });
     const secondTab = await reopened.newPage(); await secondTab.goto("/tasks");
-    await expect(secondTab.locator(".board-page h1")).toBeVisible();
+    await expect(secondTab.locator(".board-page h1").filter({ visible: true })).toBeVisible();
     await reopened.close();
     await page.clock.setSystemTime(Date.now() + 2 * 3600_000);
     const activeRenewal = page.waitForResponse(response => response.url().endsWith("/api/users/refresh-token") && response.status() === 200);

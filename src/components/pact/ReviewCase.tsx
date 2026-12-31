@@ -8,7 +8,7 @@ import { Avatar } from "./Avatar";
 import { api, operationKey, SaveError } from "./api";
 import { ChangeDiff, DIFF_VIEWS, type DiffView } from "./ChangeDiff";
 import { QueueDecisionTask } from "./QueueDecisionTask";
-import { agreement, latestVote, personName, actorName, type Member, type People, type Proposal } from "./people";
+import { agreement, decisionSettled, latestVote, personName, actorName, type Member, type People, type Proposal } from "./people";
 import { formatDate, proposalKindLabel, proposalStateLabel, taskStatusLabel } from "@/lib/labels";
 import { paramOne, useViewParams } from "@/lib/view-params";
 import { buildDiff, mergeSelected } from "@/lib/text-diff";
@@ -246,11 +246,12 @@ function BlockedWork({ proposal: p, people }: { proposal: Proposal; people: Peop
     if (!tasks.length) return null;
     const blocked = tasks.filter(t => t.blocking !== false);
     const reading = tasks.filter(t => t.blocking === false);
-    return <section className="blocked-work" aria-label="Work waiting on this decision">
-        <h3>{blocked.length ? `${blocked.length} task${blocked.length === 1 ? "" : "s"} blocked` : "Linked work"}{reading.length ? ` · ${reading.length} linked for reading` : ""}</h3>
+    const settled = decisionSettled(p);
+    return <section className="blocked-work" aria-label={settled ? "Work linked to this decision" : "Work waiting on this decision"}>
+        <h3>{settled ? "Linked work" : blocked.length ? `${blocked.length} task${blocked.length === 1 ? "" : "s"} blocked` : "Linked work"}{reading.length && !settled ? ` · ${reading.length} linked for reading` : ""}</h3>
         <ul>{tasks.map(t => <li key={t.id} className={t.blocking === false ? "is-reading" : undefined}>
             <a href={`/tasks?boardId=${t.board_id}&taskId=${t.id}`}><span className="task-key-chip">{t.task_key}</span><span className="blocked-title">{t.title}</span></a>
-            <span className="blocked-meta">{personName(people, t.assigneeId)} · {taskStatusLabel(t.statusId)}{t.blocking === false ? " · not blocked" : ""}</span>
+            <span className="blocked-meta">{personName(people, t.assigneeId)} · {taskStatusLabel(t.statusId)}{t.blocking === false && !settled ? " · not blocked" : ""}</span>
         </li>)}</ul>
     </section>;
 }

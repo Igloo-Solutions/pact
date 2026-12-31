@@ -4,7 +4,9 @@ PACT is a reusable private project workspace. One maintained codebase supports i
 
 ## Choose your path
 
+- Look around with a made-up project: [try it in one command](README.md#try-it-in-one-command).
 - Run the application: [README quick start](README.md#quick-start).
+- See every guide in one list: [documentation](docs/README.md).
 - Find applicable requirements, explore impact or use discovery through MCP: [context discovery](docs/CONTEXT-DISCOVERY.md). The wiki guide is at `/context-guide`.
 - Let agents and people hand off, mention each other and stay auditable on tasks: [agent collaboration](docs/AGENT-COLLABORATION.md). The audit view is at `/activity`.
 - Follow personal updates through the bell and inbox: [notifications](docs/NOTIFICATIONS.md). Settings are at `/account/notifications`.

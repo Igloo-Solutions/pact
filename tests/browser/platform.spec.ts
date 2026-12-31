@@ -13,7 +13,7 @@ test("anonymous routes, login, table edit, failed-save recovery and keyboard dra
     for(const route of ["/api/users","/api/v1/api-keys","/api/v1/mcp-usage"]){const response=await request.get(route);expect([401,403]).toContain(response.status());}
     await page.goto("/tasks");await expect(page).toHaveURL(/\/login\?returnTo=/);
     await page.getByLabel("Email",{exact:true}).fill("editor@synthetic.invalid");await page.getByLabel("Password",{exact:true}).fill(password!);await page.getByRole("button",{name:"Sign in",exact:true}).click();
-    await expect(page.locator(".board-page h1")).toBeVisible();
+    await expect(page.locator(".board-page h1").filter({ visible: true })).toBeVisible();
     const title=`Browser fixture ${Date.now()}`;await page.getByRole("button",{name:"Add task",exact:true}).click();await page.getByLabel("New task title").fill(title);await page.getByRole("button",{name:"Create task",exact:true}).click();
     const row=page.getByRole("row").filter({hasText:title}).first();await expect(row).toBeVisible();
     await row.getByRole("button",{name:`Edit Task: ${title}`,exact:true}).click();await page.getByRole("textbox",{name:"Task",exact:true}).fill(title+" edited");await page.keyboard.press("Enter");await expect(row).toContainText(title+" edited");
