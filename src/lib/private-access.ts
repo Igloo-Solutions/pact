@@ -4,12 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { sessionFromHeaders, type SessionUser } from "@/modules/accounts/sessions";
+import { safeReturnPath } from "@/lib/return-path";
 import { findGlobal } from "@/modules/site-globals/repository";
-
-export function safeReturnPath(value: string | null): string {
-    if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\r\n]/.test(value)) return "/";
-    return value;
-}
 
 export type WikiUser = SessionUser;
 export type SiteSettings = { siteName: string; shortName: string; subtitle: string | null; description: string | null };

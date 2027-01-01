@@ -7,6 +7,7 @@ import { PasswordInput } from "@/components/PasswordInput";
 import { Label } from "@/components/ui/label";
 import { PactLogo } from "@/components/PactLogo";
 import { SynapseCloud } from "@/components/SynapseCloud";
+import { safeReturnPath } from "@/lib/return-path";
 import { ThemeToggle } from "@/components/ThemeProvider";
 
 /** The form posts, here and in recovery, so that pressing its button before the page is ready cannot put what was typed
@@ -48,8 +49,7 @@ export function LoginScreen() {
                             const refusal = [403, 429, 503].includes(response.status) ? await response.json().catch(() => null) as { errors?: { message?: string }[] } | null : null;
                             throw new Error(refusal?.errors?.[0]?.message ?? "Sign-in failed. Check your email and password.");
                         }
-                        const path = new URLSearchParams(window.location.search).get("returnTo") || "/";
-                        window.location.assign(path.startsWith("/") && !path.startsWith("//") && !/[\\\r\n]/.test(path) ? path : "/");
+                        window.location.assign(safeReturnPath(new URLSearchParams(window.location.search).get("returnTo")));
                     } catch (error) { setError(error instanceof Error ? error.message : "Sign-in failed."); setPending(false); }
                 }}>
                     <div className="login-field"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" placeholder="name@company.com" autoComplete="username" required disabled={pending} /></div>

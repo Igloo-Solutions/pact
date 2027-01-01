@@ -45,3 +45,7 @@ describe("Lexical and Markdown", () => {
         expect(lexicalToMarkdown(back.doc).markdown).toBe("1. first\n2. second\n  - nested\n\n- [x] done\n- [ ] open");
     });
 });
+
+it("decodes an HTML code once, so a code written out in full stays as written", () => {
+    expect(JSON.stringify(markdownToLexical("Use &amp;lt; for a bracket, and A &amp; B"))).toContain("Use &lt; for a bracket, and A & B");
+});

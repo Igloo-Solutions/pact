@@ -12,6 +12,12 @@ export type ReleasePage = { currentVersion: string; currentCommit: string | null
 
 /** Append reviewed entries. A released version's wording is immutable. No instance status belongs here. */
 export const RELEASES: ReleaseDefinition[] = [{
+    version: "1.0.1", title: "Safer sign-in links",
+    changes: [
+        { type: "security", text: "A specially made sign-in link could send someone to another website after they signed in. Sign-in now only continues to a page in your own workspace. Operators: update when you can. There is no migration or setting to change." },
+        { type: "fixed", text: "Text that shows HTML codes, such as &lt; written out in full, keeps them when it is opened in the rich text editor." },
+    ],
+}, {
     version: "1.0.0", title: "PACT is open source",
     changes: [
         { type: "added", text: "PACT is now open source under the AGPL-3.0 license. Anyone can read the code, run it for their own team and suggest changes at github.com/Igloo-Solutions/pact." },
