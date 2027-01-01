@@ -1,6 +1,6 @@
 {
   "name": "pact",
-  "version": "0.41.0",
+  "version": "1.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "description": "Project Agent Context Tracker: shared project memory, human-approved decisions and tasks for teams of people and AI agents.",
