@@ -1,10 +1,10 @@
 <div align="center">
 
-[![PACT. Think together. Remember together. Shared memory for teams and agents.](docs/assets/pact-overview.svg)](https://pactcontext.com)
+[![PACT. Think together. Remember together. Shared memory for teams and AI agents.](docs/assets/pact-banner.webp)](https://pactcontext.com)
 
 <h1>PACT: shared memory for teams and AI agents</h1>
 
-An open source, self-hosted MCP server and web app. Your team and its coding agents share one wiki, one decision log<br>and one set of task boards, from Claude Code, Codex, Cursor, Gemini CLI or any other MCP client.
+An open source, self-hosted MCP server and web app. Your team and its coding agents share one wiki, one decision log and one set of task boards, from Claude Code, Codex, Cursor, Gemini CLI or any other MCP client.
 
 [![Platform verification](https://github.com/Igloo-Solutions/pact/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Igloo-Solutions/pact/actions/workflows/verify.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-2b5f8f)](LICENSE)
