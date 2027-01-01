@@ -12,6 +12,13 @@ export type ReleasePage = { currentVersion: string; currentCommit: string | null
 
 /** Append reviewed entries. A released version's wording is immutable. No instance status belongs here. */
 export const RELEASES: ReleaseDefinition[] = [{
+    version: "1.0.2", title: "Quieter agent connections",
+    changes: [
+        { type: "fixed", text: "Some agents, Claude Code among them, reconnected to PACT about once a second for as long as they were open. PACT now tells them it has no separate live stream, so they stop. Every tool works as before." },
+        { type: "fixed", text: "Those reconnects filled the agent usage record, which made the database much larger than it needed to be. They are no longer recorded." },
+        { type: "changed", text: "The agent usage record keeps 90 days. Older entries are removed a few thousand at a time. Documents, tasks, decisions and their history are not part of it and are never removed." },
+    ],
+}, {
     version: "1.0.1", title: "Safer sign-in links",
     changes: [
         { type: "security", text: "A specially made sign-in link could send someone to another website after they signed in. Sign-in now only continues to a page in your own workspace. Operators: update when you can. There is no migration or setting to change." },

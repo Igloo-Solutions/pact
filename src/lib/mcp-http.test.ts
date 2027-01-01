@@ -85,15 +85,33 @@ describe("handleMcpRequest body handling", () => {
         expect(recordedUsage).toEqual([expect.objectContaining({ rpcMethod: "unknown" })]);
     });
 
-    it("passes non-POST requests through untouched", async () => {
+    it("passes a DELETE through untouched", async () => {
         await handleMcpRequest(new Request("https://wiki.test/mcp", {
-            method: "GET",
+            method: "DELETE",
             headers: { authorization: "Bearer test" },
         }));
 
         const [forwarded, , options] = handleStreamableMcp.mock.calls[0];
-        expect(forwarded.method).toBe("GET");
+        expect(forwarded.method).toBe("DELETE");
         expect(options?.parsedBody).toBeUndefined();
-        expect(recordedUsage).toEqual([expect.objectContaining({ rpcMethod: "GET" })]);
+        expect(recordedUsage).toEqual([expect.objectContaining({ rpcMethod: "DELETE" })]);
+    });
+
+    // Regression: GET used to open a stream and close it at once. Clients reconnected every second, all day, and
+    // each try became a usage row.
+    it("says it offers no standalone stream, and leaves no usage row", async () => {
+        const response = await handleMcpRequest(new Request("https://wiki.test/mcp", {
+            headers: { authorization: "Bearer test", accept: "text/event-stream" },
+        }));
+        expect(response.status).toBe(405);
+        expect(response.headers.get("allow")).toBe("POST, DELETE, OPTIONS");
+        expect(handleStreamableMcp).not.toHaveBeenCalled();
+        expect(recordedUsage).toEqual([]);
+    });
+
+    it("still asks a GET without a key to sign in", async () => {
+        const response = await handleMcpRequest(new Request("https://wiki.test/mcp"));
+        expect(response.status).toBe(401);
+        expect(response.headers.get("www-authenticate")).toContain("resource_metadata");
     });
 });

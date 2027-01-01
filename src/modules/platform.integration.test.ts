@@ -170,6 +170,13 @@ describe.skipIf(!enabled)("isolated PostgreSQL task and agreement contracts",()=
         const prior=process.env.PACT_JOBS_ENABLED;process.env.PACT_JOBS_ENABLED='false';
         try{expect((await housekeeping()).counters).toBeGreaterThanOrEqual(1);}finally{process.env.PACT_JOBS_ENABLED=prior;}
     });
+    it("keeps 90 days of MCP request telemetry",async()=>{
+        const key='usage-'+id();
+        await database().query("INSERT INTO public.mcp_usage_events(key_id,rpc_method,outcome,status_code,duration_ms,created_at) SELECT $1,m,'success',200,1,now()-d::interval FROM (VALUES('old','91 days'),('kept','89 days'),('today','0 days')) v(m,d)",[key]);
+        expect((await housekeeping()).usage).toBeGreaterThanOrEqual(1);
+        expect((await database().query("SELECT rpc_method FROM public.mcp_usage_events WHERE key_id=$1 ORDER BY created_at",[key])).rows.map(r=>r.rpc_method)).toEqual(['kept','today']);
+        await database().query("DELETE FROM public.mcp_usage_events WHERE key_id=$1",[key]);
+    });
     const create=(title=`Synthetic task ${id()}`)=>createTask(editor,{boardId:board.id,schemaVersion:board.schema_version,idempotencyKey:id(),patch:{title}});
     it("AT-06/07 denies viewers and rechecks grants, board scope, revocation and disabled sponsors",async()=>{
         await expect(createTask(reader,{boardId:board.id,schemaVersion:1,idempotencyKey:id(),patch:{title:"Denied"}})).rejects.toMatchObject({code:"FORBIDDEN"});
