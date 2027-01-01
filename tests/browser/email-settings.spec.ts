@@ -10,8 +10,8 @@ test("each person chooses their own emails from the account menu, and the choice
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL("/");
 
-    await page.locator("main").first().waitFor();
-    await page.getByLabel(/Account menu for/).click();
+    await page.locator("main").filter({ visible: true }).waitFor();
+    await page.getByLabel(/Account menu for/).filter({ visible: true }).click();
     await page.getByRole("link", { name: "Notification settings", exact: true }).click();
     await expect(page).toHaveURL("/account/notifications");
     await expect(page.getByRole("heading", { name: "In the app" })).toBeVisible();
