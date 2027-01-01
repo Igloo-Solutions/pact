@@ -7,13 +7,11 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: Dependencies
-    groups:
-      development:
-        dependency-type: development
-        update-types: [minor, patch]
-      production:
-        dependency-type: production
-        update-types: [minor, patch]
+    # The nightly build sends minor and patch updates as one tested pull request.
+    # Security updates are not affected by this.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
