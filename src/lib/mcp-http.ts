@@ -134,6 +134,12 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     const principal = await authenticateRequest(request);
     if (!principal) return unauthorized(origin);
 
+    // PACT answers each call on its own and has nothing to push, so it offers no standalone stream. 405 is how MCP says
+    // that, and a client stops asking. An empty stream that closes at once makes it reconnect every second instead.
+    if (request.method === "GET" || request.method === "HEAD") {
+        return withCors(new Response(null, { status: 405, headers: { Allow: "POST, DELETE, OPTIONS" } }));
+    }
+
     // Read the body exactly once. Reading it twice — a clone for telemetry while the
     // transport read the original — raced: the transport intermittently saw an empty
     // body and answered a valid call with 400 "Parse error: Invalid JSON".

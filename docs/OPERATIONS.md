@@ -192,8 +192,11 @@ the budget for edits.
 
 Housekeeping runs independently of enabled digest/integration jobs, both in the
 worker and at most once per five minutes per serving process during rate limiting.
-It deletes at most 1000 old counters per pass and expired stream leases. Immutable
-history, versions and files are excluded.
+It deletes at most 1000 old counters per pass, expired stream leases, and up to 5000
+rows per pass of MCP request telemetry (`public.mcp_usage_events`) older than 90 days.
+Immutable history, versions and files are excluded. PostgreSQL reuses the freed space
+but does not return it to the disk until an operator runs `VACUUM FULL` on that table,
+which blocks agent requests while it runs.
 
 Schedule `npm run verify:runtime` as an operator monitor. It emits only queue counts
 and current-process pool statistics, and exits nonzero for failed, expired or overdue
