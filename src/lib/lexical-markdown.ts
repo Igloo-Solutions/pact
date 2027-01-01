@@ -128,7 +128,7 @@ function inlineNodes(tokens: Token[] | undefined, format: number, problems: Set<
     return out;
 }
 
-const unescapeText = (value: string) => value.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const unescapeText = (value: string) => value.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 
 function listNode(token: Tokens.List, problems: Set<string>): LexicalNode {
     const check = token.items.some(item => item.task);
