@@ -12,9 +12,15 @@ export type ReleasePage = { currentVersion: string; currentCommit: string | null
 
 /** Append reviewed entries. A released version's wording is immutable. No instance status belongs here. */
 export const RELEASES: ReleaseDefinition[] = [{
+    version: "1.0.0", title: "PACT is open source",
+    changes: [
+        { type: "added", text: "PACT is now open source under the AGPL-3.0 license. Anyone can read the code, run it for their own team and suggest changes at github.com/Igloo-Solutions/pact." },
+        { type: "changed", text: "Version numbers now tell you what to expect. A change that breaks how your scripts, agents or hosting use PACT raises the first number, new features raise the second and fixes raise the third. Moving from 0.41.0 needs no migration or setting change." },
+    ],
+}, {
     version: "0.41.0", title: "A sample project to try PACT with",
     changes: [
-        { type: "added", text: "Operators: one command starts PACT on your own computer with a made-up online plant shop, so you can look around before setting up a real workspace. It includes a decision waiting for you, shared boards, milestones and a prototype. The README has the command." },
+        { type: "added", text: "Operators: one command starts PACT on your own computer with a made-up team building a calendar app, so you can look around before setting up a real workspace. It includes a decision waiting for you, shared boards, milestones and a prototype. The README has the command." },
         { type: "fixed", text: "Once a decision is applied or turned down, the tasks linked to it are shown as linked work instead of still being counted as blocked." },
     ],
 }, {

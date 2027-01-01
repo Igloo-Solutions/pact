@@ -33,12 +33,12 @@ contract, the minor number for added compatible behavior, and the patch number
 for compatible corrections. Reset the lower components when raising a higher
 one. This follows [Semantic Versioning](https://semver.org/).
 
-During the initial `0.x` phase, PACT uses a minor increment for added behavior
-or an incompatible change, and a patch increment for compatible fixes. Describe
-every incompatibility and migration even in that phase. Moving to a stable major
-version requires the product and engineering owners to accept its compatibility
-contract. Experimental branches do not get release announcements merely because
-they exist; the implementation accepts normal three-component release numbers.
+PACT has been stable since `1.0.0`. Before it, a minor increment could also carry
+an incompatible change. Describe every incompatibility and migration in the
+release entry. Moving to a new major version requires the product and
+engineering owners to accept its compatibility contract. Experimental branches
+do not get release announcements merely because they exist; the implementation
+accepts normal three-component release numbers.
 
 Never reuse a released number for different code behavior or release wording.
 A substantive correction to published notes requires another version. Preserve
