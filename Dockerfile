@@ -1,4 +1,4 @@
-FROM node:22.23.2-alpine3.23 AS build
+FROM node:26.14.0-alpine3.23 AS build
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -15,7 +15,7 @@ RUN PACT_SESSION_SECRET=build-only-placeholder-not-a-runtime-secret npm run buil
 
 # Production dependencies install here with the base image's npm: the patched npm in the
 # runtime image is only for running scripts and cannot unpack packages with tar 8.
-FROM node:22.23.2-alpine3.23 AS deps
+FROM node:26.14.0-alpine3.23 AS deps
 WORKDIR /app
 ENV NODE_ENV=production
 RUN chown node:node /app
@@ -27,7 +27,7 @@ RUN npm ci --omit=dev \
     && rm -rf node_modules/@playwright/test node_modules/playwright node_modules/playwright-core \
     && npm cache clean --force
 
-FROM node:22.23.2-alpine3.23 AS runtime
+FROM node:26.14.0-alpine3.23 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
